@@ -31,10 +31,34 @@ export enum PageRoute {
 
 export class AppConfig {
   /** アプリバージョン（修正のたびに3桁目をインクリメントする） */
-  public static readonly VERSION = '1.0.2';
+  public static readonly VERSION = '1.0.3';
   public static readonly SITE_NAME = 'ASOBIBA';
   public static readonly SITE_NAME_JA = 'あそびば。';
   public static readonly CATCHPHRASE = 'ちょっと遊ぼう。ちょっと夢中になろう。';
   public static readonly HERO_SUBTITLE = '大人も子どもも楽しめるミニゲーム広場！';
   public static readonly COPYRIGHT_YEAR = 2026;
+
+  /** トップ画面メインビジュアル用の画像アセットパス（public 配下の相対パス） */
+  public static readonly HERO_ASSETS = {
+    background: 'assets/aistudio/1a522be1f1da18c0_be9feb85.png',
+    boyCharacter: 'assets/aistudio/ac3942bd53502573_46f441b9.png',
+    catCharacter: 'assets/aistudio/6dd100088c8a5b07_47c4d843.png',
+  } as const;
+
+  /**
+   * Vite の BASE_URL を考慮して public 配下のアセットURLを安全に解決します。
+   * ローカル開発環境および GitHub Pages のサブパス公開の双方で正しく動作します。
+   */
+  public static resolvePublicAsset(relativePath: string): string {
+    try {
+      const base = import.meta.env.BASE_URL || '/';
+      const normalizedBase = base.endsWith('/') ? base : `${base}/`;
+      const normalizedPath = relativePath.replace(/^\/+/, '');
+      return `${normalizedBase}${normalizedPath}`;
+    } catch (error) {
+      console.error('[AppConfig] アセットURLの解決に失敗しました:', error);
+      return `/${relativePath.replace(/^\/+/, '')}`;
+    }
+  }
 }
+

@@ -309,10 +309,44 @@
   color: var(--asobiba-text-inverse);
 }
 
-/* ピクセルアートSVGのシャープ描画 */
+/* ピクセルアートSVG・画像のシャープ描画 */
 .pixel-art {
   image-rendering: pixelated;
   shape-rendering: crispEdges;
+}
+
+/* ヒーローメインビジュアル（ASOBIBA.png レイアウト準拠） */
+.asobiba-hero-section {
+  min-height: 360px;
+}
+
+@media (min-width: 768px) {
+  .asobiba-hero-section {
+    min-height: 430px;
+  }
+}
+
+@media (min-width: 1280px) {
+  .asobiba-hero-section {
+    min-height: 470px;
+  }
+}
+
+.asobiba-hero-bg-img {
+  object-fit: cover;
+  object-position: center bottom;
+}
+
+.asobiba-hero-boy {
+  width: clamp(92px, 13vw, 168px);
+  height: auto;
+  filter: drop-shadow(0 4px 0 rgba(43, 27, 23, 0.25));
+}
+
+.asobiba-hero-cat {
+  width: clamp(44px, 5vw, 66px);
+  height: auto;
+  filter: drop-shadow(0 3px 0 rgba(43, 27, 23, 0.25));
 }
 
 .font-pixel {
