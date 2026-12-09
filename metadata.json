@@ -1,0 +1,6 @@
+{
+  "name": "ASOBIBA（あそびば。）",
+  "description": "大人も子どもも楽しめるドット絵レトロ風の無料ブラウザミニゲーム広場。フォーチュンホイールをはじめ脳トレ・パズル・運試しゲームが会員登録不要ですぐ遊べます。",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

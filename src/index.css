@@ -1,0 +1,362 @@
+@import "tailwindcss";
+
+/**
+ * ASOBIBA グローバルスタイル
+ * 色・フォント・余白・角丸・シャドウはすべて src/theme/theme.ts で設定される
+ * CSSカスタムプロパティ（--asobiba-*）経由で参照します。
+ */
+
+@layer base {
+  html {
+    font-family: var(--asobiba-font-base);
+    background-color: var(--asobiba-page-bg);
+    color: var(--asobiba-text-primary);
+    scroll-behavior: smooth;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    margin: 0;
+    background-color: var(--asobiba-page-bg);
+    color: var(--asobiba-text-primary);
+    overflow-x: hidden;
+  }
+
+  button,
+  a {
+    outline-color: var(--asobiba-orange-bottom);
+  }
+}
+
+/* コンテナとユーティリティ（すべてグローバルテーマ変数を参照） */
+.asobiba-container {
+  width: 100%;
+  max-width: var(--asobiba-container-max);
+  margin-inline: auto;
+  padding-inline: var(--asobiba-space-md);
+}
+
+/* ヘッダーバー */
+.asobiba-header {
+  background: linear-gradient(
+    180deg,
+    var(--asobiba-header-top) 0%,
+    var(--asobiba-header-bottom) 100%
+  );
+  border-bottom: 3px solid var(--asobiba-header-border);
+  box-shadow: var(--asobiba-shadow-header);
+  z-index: var(--asobiba-z-header);
+}
+
+.asobiba-nav-pill {
+  background-color: var(--asobiba-nav-bg);
+  border: 2px solid var(--asobiba-nav-border);
+  border-radius: var(--asobiba-radius-md);
+  box-shadow: var(--asobiba-shadow-nav);
+}
+
+.asobiba-nav-item-active {
+  background: linear-gradient(
+    180deg,
+    var(--asobiba-nav-active-top) 0%,
+    var(--asobiba-nav-active-bottom) 100%
+  );
+  border: 2px solid var(--asobiba-nav-active-border);
+  color: var(--asobiba-text-inverse);
+  border-radius: var(--asobiba-radius-sm);
+}
+
+/* ロゴ・見出しアウトライン表現 */
+.asobiba-logo-outline {
+  color: var(--asobiba-text-logo-gold);
+  text-shadow:
+    -2px -2px 0 var(--asobiba-outline-brown),
+     2px -2px 0 var(--asobiba-outline-brown),
+    -2px  2px 0 var(--asobiba-outline-brown),
+     2px  2px 0 var(--asobiba-outline-brown),
+     0px  4px 0 var(--asobiba-outline-brown);
+}
+
+.asobiba-title-outline-indigo {
+  color: var(--asobiba-text-inverse);
+  text-shadow:
+    -2px -2px 0 var(--asobiba-outline-indigo),
+     2px -2px 0 var(--asobiba-outline-indigo),
+    -2px  2px 0 var(--asobiba-outline-indigo),
+     2px  2px 0 var(--asobiba-outline-indigo),
+     0px  3px 0 var(--asobiba-outline-indigo);
+}
+
+.asobiba-ribbon-text {
+  color: var(--asobiba-text-inverse);
+  text-shadow:
+    -1.5px -1.5px 0 var(--asobiba-outline-brown),
+     1.5px -1.5px 0 var(--asobiba-outline-brown),
+    -1.5px  1.5px 0 var(--asobiba-outline-brown),
+     1.5px  1.5px 0 var(--asobiba-outline-brown);
+}
+
+/* 3Dドット絵風ボタン */
+.asobiba-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--asobiba-space-xs);
+  font-weight: 800;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  transition: transform var(--asobiba-transition-fast), box-shadow var(--asobiba-transition-fast), filter var(--asobiba-transition-fast);
+}
+
+.asobiba-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+  transform: none;
+}
+
+.asobiba-btn-pink {
+  background: linear-gradient(180deg, var(--asobiba-pink-top) 0%, var(--asobiba-pink-bottom) 100%);
+  color: var(--asobiba-text-inverse);
+  border: 3px solid var(--asobiba-pink-border);
+  border-radius: var(--asobiba-radius-xl);
+  box-shadow: var(--asobiba-shadow-pink-btn);
+}
+
+.asobiba-btn-pink:hover:not(:disabled) {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+
+.asobiba-btn-pink:active:not(:disabled) {
+  transform: translateY(3px);
+  box-shadow: var(--asobiba-shadow-pink-btn-active);
+}
+
+.asobiba-btn-orange {
+  background: linear-gradient(180deg, var(--asobiba-orange-top) 0%, var(--asobiba-orange-bottom) 100%);
+  color: var(--asobiba-text-inverse);
+  border: 2px solid var(--asobiba-orange-border);
+  border-radius: var(--asobiba-radius-sm);
+  box-shadow: var(--asobiba-shadow-orange-btn);
+}
+
+.asobiba-btn-orange:hover:not(:disabled) {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+
+.asobiba-btn-orange:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: var(--asobiba-shadow-orange-btn-active);
+}
+
+.asobiba-btn-blue {
+  background: linear-gradient(180deg, var(--asobiba-blue-top) 0%, var(--asobiba-blue-bottom) 100%);
+  color: var(--asobiba-text-inverse);
+  border: 2px solid var(--asobiba-pink-border);
+  border-radius: var(--asobiba-radius-sm);
+  box-shadow: var(--asobiba-shadow-blue-btn);
+}
+
+.asobiba-btn-blue:hover:not(:disabled) {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+
+.asobiba-btn-cream {
+  background-color: var(--asobiba-cream-bg);
+  color: var(--asobiba-text-primary);
+  border: 2px solid var(--asobiba-cream-border);
+  border-radius: var(--asobiba-radius-sm);
+  box-shadow: var(--asobiba-shadow-cream-btn);
+}
+
+.asobiba-btn-cream:hover:not(:disabled) {
+  filter: brightness(0.98);
+  transform: translateY(-1px);
+}
+
+/* カードスタイル */
+.asobiba-card {
+  background-color: var(--asobiba-card-bg);
+  border: 2px solid var(--asobiba-card-border);
+  border-radius: var(--asobiba-radius-md);
+  box-shadow: var(--asobiba-shadow-card);
+  transition: transform var(--asobiba-transition-fast), box-shadow var(--asobiba-transition-fast);
+}
+
+.asobiba-card-interactive:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--asobiba-shadow-card-hover);
+}
+
+.asobiba-featured-frame {
+  background-color: var(--asobiba-featured-frame-bg);
+  border: 3px solid var(--asobiba-featured-frame-border);
+  border-radius: var(--asobiba-radius-lg);
+  box-shadow: var(--asobiba-shadow-featured);
+}
+
+.asobiba-featured-sky {
+  background: linear-gradient(
+    180deg,
+    var(--asobiba-featured-sky-top) 0%,
+    var(--asobiba-featured-sky-bottom) 100%
+  );
+  border: 2px solid var(--asobiba-card-border-strong);
+  border-radius: var(--asobiba-radius-md);
+}
+
+.asobiba-category-brain {
+  background: linear-gradient(
+    135deg,
+    var(--asobiba-cat-brain-start) 0%,
+    var(--asobiba-cat-brain-end) 100%
+  );
+  border: 3px solid var(--asobiba-cat-brain-border);
+  border-radius: var(--asobiba-radius-lg);
+  box-shadow: var(--asobiba-shadow-card);
+  transition: transform var(--asobiba-transition-fast), box-shadow var(--asobiba-transition-fast);
+}
+
+.asobiba-category-brain:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--asobiba-shadow-card-hover);
+}
+
+.asobiba-category-luck {
+  background: linear-gradient(
+    135deg,
+    var(--asobiba-cat-luck-start) 0%,
+    var(--asobiba-cat-luck-end) 100%
+  );
+  border: 3px solid var(--asobiba-cat-luck-border);
+  border-radius: var(--asobiba-radius-lg);
+  box-shadow: var(--asobiba-shadow-card);
+  transition: transform var(--asobiba-transition-fast), box-shadow var(--asobiba-transition-fast);
+}
+
+.asobiba-category-luck:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--asobiba-shadow-card-hover);
+}
+
+.asobiba-new-tray {
+  background-color: var(--asobiba-new-tray-bg);
+  border: 2px solid var(--asobiba-new-tray-border);
+  border-radius: var(--asobiba-radius-md);
+}
+
+/* リボン見出しカラーバリエーション */
+.asobiba-ribbon-red {
+  background: linear-gradient(180deg, var(--asobiba-ribbon-red-top) 0%, var(--asobiba-ribbon-red-bottom) 100%);
+  border: 2px solid var(--asobiba-ribbon-red-border);
+  box-shadow: var(--asobiba-shadow-ribbon);
+}
+
+.asobiba-ribbon-purple {
+  background: linear-gradient(180deg, var(--asobiba-ribbon-purple-top) 0%, var(--asobiba-ribbon-purple-bottom) 100%);
+  border: 2px solid var(--asobiba-ribbon-purple-border);
+  box-shadow: var(--asobiba-shadow-ribbon);
+}
+
+.asobiba-ribbon-orange {
+  background: linear-gradient(180deg, var(--asobiba-ribbon-orange-top) 0%, var(--asobiba-ribbon-orange-bottom) 100%);
+  border: 2px solid var(--asobiba-ribbon-orange-border);
+  box-shadow: var(--asobiba-shadow-ribbon);
+}
+
+.asobiba-ribbon-indigo {
+  background: linear-gradient(180deg, var(--asobiba-ribbon-indigo-top) 0%, var(--asobiba-ribbon-indigo-bottom) 100%);
+  border: 2px solid var(--asobiba-ribbon-indigo-border);
+  box-shadow: var(--asobiba-shadow-ribbon);
+}
+
+.asobiba-ribbon-gold {
+  background: linear-gradient(180deg, var(--asobiba-ribbon-gold-top) 0%, var(--asobiba-ribbon-gold-bottom) 100%);
+  border: 2px solid var(--asobiba-ribbon-gold-border);
+  box-shadow: var(--asobiba-shadow-ribbon);
+}
+
+/* 広告スロット */
+.asobiba-ad-slot {
+  background-color: var(--asobiba-ad-bg);
+  border: 2px dashed var(--asobiba-ad-border);
+  border-radius: var(--asobiba-radius-md);
+  color: var(--asobiba-ad-text);
+}
+
+/* フッター */
+.asobiba-footer-grass {
+  background: repeating-linear-gradient(
+    90deg,
+    var(--asobiba-footer-grass) 0px,
+    var(--asobiba-footer-grass) 16px,
+    var(--asobiba-footer-grass-dark) 16px,
+    var(--asobiba-footer-grass-dark) 24px
+  );
+  border-top: 3px solid var(--asobiba-footer-grass-dark);
+  border-bottom: 3px solid var(--asobiba-footer-wood-dark);
+}
+
+.asobiba-footer-wood {
+  background: linear-gradient(
+    180deg,
+    var(--asobiba-footer-wood) 0%,
+    var(--asobiba-footer-wood-dark) 100%
+  );
+  color: var(--asobiba-text-inverse);
+}
+
+/* ピクセルアートSVGのシャープ描画 */
+.pixel-art {
+  image-rendering: pixelated;
+  shape-rendering: crispEdges;
+}
+
+.font-pixel {
+  font-family: var(--asobiba-font-pixel);
+}
+
+@keyframes asobiba-float {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@keyframes asobiba-pop {
+  0% {
+    transform: scale(0.85);
+    opacity: 0;
+  }
+  70% {
+    transform: scale(1.04);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+.asobiba-animate-float {
+  animation: asobiba-float 2.6s ease-in-out infinite;
+}
+
+.asobiba-animate-pop {
+  animation: asobiba-pop 280ms cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .asobiba-animate-float,
+  .asobiba-animate-pop {
+    animation: none;
+  }
+  html {
+    scroll-behavior: auto;
+  }
+}
