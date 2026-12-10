@@ -24,41 +24,68 @@ export const NumberCombineGame: React.FC<NumberCombineGameProps> = ({ onGamePlay
   const engineRef = useRef<NumberCombineEngine>(new NumberCombineEngine());
   const touchStartRef = useRef<{ x: number; y: number } | null>(null);
   const countedRef = useRef<boolean>(false);
+  const pruneTimerRef = useRef<number | null>(null);
 
   const [state, setState] = useState<NumberCombineState>(() => engineRef.current.getState());
   const [bestScore, setBestScore] = useState<number>(() =>
     storageService.getHighScore(GameId.NUMBER_COMBINE)
   );
 
+  const clearPruneTimer = useCallback((): void => {
+    if (pruneTimerRef.current !== null) {
+      window.clearTimeout(pruneTimerRef.current);
+      pruneTimerRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      clearPruneTimer();
+    };
+  }, [clearPruneTimer]);
+
   const handleMove = useCallback(
     (direction: MoveDirection): void => {
-      const res = engineRef.current.move(direction);
-      if (!res.moved) return;
+      try {
+        clearPruneTimer();
+        const res = engineRef.current.move(direction);
+        if (!res.moved) return;
 
-      if (!countedRef.current) {
-        countedRef.current = true;
-        storageService.incrementPlayCount(GameId.NUMBER_COMBINE);
-        onGamePlayed();
-      }
+        if (!countedRef.current) {
+          countedRef.current = true;
+          storageService.incrementPlayCount(GameId.NUMBER_COMBINE);
+          onGamePlayed();
+        }
 
-      if (res.mergedMaxValue > 0) {
-        soundEngine.playMerge(res.mergedMaxValue);
-      } else {
-        soundEngine.playClick();
-      }
+        if (res.mergedMaxValue > 0) {
+          soundEngine.playMerge(res.mergedMaxValue);
+        } else {
+          soundEngine.playClick();
+        }
 
-      setState(res.state);
+        setState(res.state);
 
-      if (res.state.score > bestScore) {
-        const nextBest = storageService.recordHighScore(GameId.NUMBER_COMBINE, res.state.score);
-        setBestScore(nextBest);
-      }
+        // スライドアニメーション完了後に合体元の旧タイルを安全に削除
+        if (res.state.tiles.some((t) => t.isDying)) {
+          pruneTimerRef.current = window.setTimeout(() => {
+            setState(engineRef.current.pruneDyingTiles());
+            pruneTimerRef.current = null;
+          }, 190);
+        }
 
-      if (res.state.isGameOver) {
-        soundEngine.playMiss();
+        if (res.state.score > bestScore) {
+          const nextBest = storageService.recordHighScore(GameId.NUMBER_COMBINE, res.state.score);
+          setBestScore(nextBest);
+        }
+
+        if (res.state.isGameOver) {
+          soundEngine.playMiss();
+        }
+      } catch (error) {
+        console.error('[NumberCombineGame] タイルの移動処理に失敗しました:', error);
       }
     },
-    [bestScore, onGamePlayed]
+    [bestScore, clearPruneTimer, onGamePlayed]
   );
 
   useEffect(() => {
@@ -79,6 +106,7 @@ export const NumberCombineGame: React.FC<NumberCombineGameProps> = ({ onGamePlay
   }, [handleMove]);
 
   const handleReset = (): void => {
+    clearPruneTimer();
     soundEngine.playClick();
     countedRef.current = false;
     setState(engineRef.current.reset());
@@ -107,12 +135,6 @@ export const NumberCombineGame: React.FC<NumberCombineGameProps> = ({ onGamePlay
   };
 
   const getTileStyle = (value: number): { backgroundColor: string; color: string } => {
-    if (value === 0) {
-      return {
-        backgroundColor: ASOBIBA_THEME.colors.tileEmptyBg,
-        color: 'transparent',
-      };
-    }
     const palette = ASOBIBA_THEME.colors.tileColors[value] ?? ASOBIBA_THEME.colors.tileColors[2048];
     return {
       backgroundColor: palette.bg,
@@ -160,32 +182,64 @@ export const NumberCombineGame: React.FC<NumberCombineGameProps> = ({ onGamePlay
         </div>
       )}
 
-      {/* 4x4 パズル盤面 */}
+      {/* 4x4 パズル盤面（背景スロット＋スライドアニメーション対応タイルレイヤー） */}
       <div
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
         className="relative w-full max-w-[360px] aspect-square p-[var(--asobiba-space-sm)] rounded-[var(--asobiba-radius-md)] border-4 border-[var(--asobiba-outline-brown)] touch-none select-none"
         style={{ backgroundColor: ASOBIBA_THEME.colors.tileBoardBg }}
       >
-        <div className="grid grid-cols-4 grid-rows-4 gap-[var(--asobiba-space-xs)] w-full h-full">
-          {state.grid.flatMap((row, rIdx) =>
-            row.map((val, cIdx) => (
-              <div
-                key={`${rIdx}-${cIdx}`}
-                className="rounded-[var(--asobiba-radius-sm)] border-2 border-[var(--asobiba-outline-brown)]/30 flex items-center justify-center font-pixel tabular-nums font-black transition-transform"
-                style={{
-                  ...getTileStyle(val),
-                  fontSize: val >= 1024 ? '1.1rem' : val >= 128 ? '1.35rem' : '1.65rem',
-                }}
-              >
-                {val > 0 ? val : ''}
-              </div>
-            ))
-          )}
+        <div className="relative w-full h-full">
+          {/* 固定の16マス背景スロット */}
+          <div className="grid grid-cols-4 grid-rows-4 gap-[var(--asobiba-space-xs)] w-full h-full">
+            {Array.from({ length: NumberCombineEngine.GRID_SIZE * NumberCombineEngine.GRID_SIZE }).map(
+              (_, idx) => (
+                <div
+                  key={`bg-${idx}`}
+                  aria-hidden="true"
+                  className="rounded-[var(--asobiba-radius-sm)] border-2 border-[var(--asobiba-outline-brown)]/25"
+                  style={{ backgroundColor: ASOBIBA_THEME.colors.tileEmptyBg }}
+                />
+              )
+            )}
+          </div>
+
+          {/* GPU transform で滑らかにスライドするタイルレイヤー */}
+          <div className="absolute inset-0 pointer-events-none">
+            {state.tiles.map((tile) => {
+              const animClass = tile.isMerged
+                ? 'asobiba-tile-merge'
+                : tile.isNew
+                ? 'asobiba-tile-spawn'
+                : '';
+              const zIndexValue = tile.isMerged ? 3 : tile.isDying ? 1 : 2;
+              return (
+                <div
+                  key={tile.id}
+                  className="asobiba-combine-tile-pos"
+                  style={{
+                    zIndex: zIndexValue,
+                    transform: `translate3d(calc(${tile.col} * (100% + var(--asobiba-space-xs))), calc(${tile.row} * (100% + var(--asobiba-space-xs))), 0)`,
+                  }}
+                >
+                  <div
+                    className={`w-full h-full rounded-[var(--asobiba-radius-sm)] border-2 border-[var(--asobiba-outline-brown)]/35 flex items-center justify-center font-pixel tabular-nums font-black ${animClass}`}
+                    style={{
+                      ...getTileStyle(tile.value),
+                      fontSize:
+                        tile.value >= 1024 ? '1.1rem' : tile.value >= 128 ? '1.35rem' : '1.65rem',
+                    }}
+                  >
+                    {tile.value}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
         </div>
 
         {state.isGameOver && (
-          <div className="absolute inset-0 rounded-[var(--asobiba-radius-sm)] bg-[var(--asobiba-outline-brown)]/80 flex flex-col items-center justify-center gap-[var(--asobiba-space-md)] p-[var(--asobiba-space-md)] text-center">
+          <div className="absolute inset-0 z-10 rounded-[var(--asobiba-radius-sm)] bg-[var(--asobiba-outline-brown)]/80 flex flex-col items-center justify-center gap-[var(--asobiba-space-md)] p-[var(--asobiba-space-md)] text-center">
             <p className="asobiba-ribbon-text font-black text-[length:var(--asobiba-text-xl)]">
               ゲームオーバー！
             </p>
