@@ -6,6 +6,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { AppConfig, GameCategoryId, GameId, PageRoute } from './core/AppConfig';
 import { GameDefinition, gameRegistry } from './core/GameRegistry';
+import { AppLocation, routerService } from './core/RouterService';
 import { soundEngine } from './core/SoundEngine';
 import { storageService } from './core/StorageService';
 import { AdSlot } from './components/common/AdSlot';
@@ -36,8 +37,9 @@ import { InfoPages } from './components/pages/InfoPages';
 import { themeManager } from './theme/theme';
 
 export default function App() {
-  const [route, setRoute] = useState<PageRoute>(PageRoute.HOME);
-  const [activeGameId, setActiveGameId] = useState<GameId>(GameId.FORTUNE_WHEEL);
+  const [location, setLocation] = useState<AppLocation>(() => routerService.getCurrentLocation());
+  const route = location.route;
+  const activeGameId = location.gameId;
   const [soundEnabled, setSoundEnabled] = useState<boolean>(() => soundEngine.isEnabled());
   const [playCounts, setPlayCounts] = useState<Record<string, number>>(() =>
     storageService.getPlayCounts()
@@ -48,6 +50,19 @@ export default function App() {
   // 単一グローバルテーマを初回マウント時にDOMへ適用
   useEffect(() => {
     themeManager.applyToDocument();
+  }, []);
+
+  // ブラウザの「戻る」「進む」操作を監視して現在画面を同期
+  useEffect(() => {
+    const unsubscribe = routerService.subscribe((nextLocation) => {
+      setLocation(nextLocation);
+      try {
+        window.scrollTo({ top: 0, behavior: 'auto' });
+      } catch {
+        window.scrollTo(0, 0);
+      }
+    });
+    return unsubscribe;
   }, []);
 
   // ページ遷移に合わせてドキュメントタイトルを固有化（仕様書 §10-1 SEO対策）
@@ -88,25 +103,34 @@ export default function App() {
     }
   };
 
+  const navigateToLocation = (nextLocation: AppLocation): void => {
+    routerService.push(nextLocation);
+    setLocation(nextLocation);
+    scrollToTop();
+  };
+
   const handleNavigate = (nextRoute: PageRoute): void => {
     soundEngine.playClick();
-    setRoute(nextRoute);
-    scrollToTop();
+    navigateToLocation({
+      route: nextRoute,
+      gameId: activeGameId,
+    });
   };
 
   const handlePlayGame = (game: GameDefinition): void => {
     soundEngine.playClick();
-    setActiveGameId(game.id);
-    setRoute(PageRoute.GAME_DETAIL);
-    scrollToTop();
+    navigateToLocation({
+      route: PageRoute.GAME_DETAIL,
+      gameId: game.id,
+    });
   };
 
   const handleSelectCategory = (category: GameCategoryId): void => {
     soundEngine.playClick();
-    setRoute(
-      category === GameCategoryId.BRAIN_PUZZLE ? PageRoute.BRAIN_PUZZLE : PageRoute.LUCK
-    );
-    scrollToTop();
+    navigateToLocation({
+      route: category === GameCategoryId.BRAIN_PUZZLE ? PageRoute.BRAIN_PUZZLE : PageRoute.LUCK,
+      gameId: activeGameId,
+    });
   };
 
   const handleExploreGamesFromHero = (): void => {
@@ -114,7 +138,10 @@ export default function App() {
     if (gameListSectionRef.current) {
       gameListSectionRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' });
     } else {
-      setRoute(PageRoute.GAMES);
+      navigateToLocation({
+        route: PageRoute.GAMES,
+        gameId: activeGameId,
+      });
     }
   };
 
@@ -301,7 +328,14 @@ export default function App() {
   };
 
   return (
-    <ErrorBoundary onResetHome={() => setRoute(PageRoute.HOME)}>
+    <ErrorBoundary
+      onResetHome={() =>
+        navigateToLocation({
+          route: PageRoute.HOME,
+          gameId: GameId.FORTUNE_WHEEL,
+        })
+      }
+    >
       <div className="min-h-screen flex flex-col bg-[var(--asobiba-page-bg)] text-[var(--asobiba-text-primary)]">
         <Header currentRoute={route} onNavigate={handleNavigate} />
         <main className="flex-1 w-full">{renderMainContent()}</main>
