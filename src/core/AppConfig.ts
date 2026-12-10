@@ -31,7 +31,7 @@ export enum PageRoute {
 
 export class AppConfig {
   /** アプリバージョン（修正のたびに3桁目をインクリメントする） */
-  public static readonly VERSION = '1.0.3';
+  public static readonly VERSION = '1.0.4';
   public static readonly SITE_NAME = 'ASOBIBA';
   public static readonly SITE_NAME_JA = 'あそびば。';
   public static readonly CATCHPHRASE = 'ちょっと遊ぼう。ちょっと夢中になろう。';
