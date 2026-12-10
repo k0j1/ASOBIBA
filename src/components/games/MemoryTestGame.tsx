@@ -9,6 +9,7 @@ import { GameId } from '../../core/AppConfig';
 import { soundEngine } from '../../core/SoundEngine';
 import { storageService } from '../../core/StorageService';
 import {
+  MEMORY_DIFFICULTY_LIST,
   MemoryDifficulty,
   MemoryTestEngine,
   MemoryTestState,
@@ -29,6 +30,8 @@ export const MemoryTestGame: React.FC<MemoryTestGameProps> = ({ onGamePlayed }) 
   const [bestMoves, setBestMoves] = useState<number | null>(() =>
     storageService.getBestMoves(`${GameId.MEMORY_TEST}_easy`)
   );
+
+  const activeConfig = MemoryTestEngine.getDifficultyConfig(state.difficulty);
 
   useEffect(() => {
     return () => {
@@ -84,37 +87,46 @@ export const MemoryTestGame: React.FC<MemoryTestGameProps> = ({ onGamePlayed }) 
       setBestMoves(nextBest);
     } else if (res.outcome === 'mismatch') {
       soundEngine.playFlip();
+      const delayMs = MemoryTestEngine.getDifficultyConfig(res.state.difficulty).mismatchDelayMs;
       mismatchTimerRef.current = window.setTimeout(() => {
         setState(engineRef.current.resolveMismatch());
         mismatchTimerRef.current = null;
-      }, 720);
+      }, delayMs);
     }
   };
 
+  const isCompactGrid = state.difficulty === 'hard' || state.difficulty === 'expert';
+  const gridLayoutClass =
+    state.difficulty === 'easy'
+      ? 'grid-cols-3 sm:grid-cols-4 max-w-lg'
+      : state.difficulty === 'normal'
+      ? 'grid-cols-4 max-w-lg'
+      : 'grid-cols-4 sm:grid-cols-6 max-w-2xl';
+  const symbolIconSize =
+    state.difficulty === 'expert' ? 28 : state.difficulty === 'hard' ? 32 : 40;
+  const backStarSize =
+    state.difficulty === 'expert' ? 24 : state.difficulty === 'hard' ? 28 : 34;
+
   return (
     <div className="asobiba-card p-[var(--asobiba-space-md)] sm:p-[var(--asobiba-space-xl)] space-y-[var(--asobiba-space-md)]">
-      {/* 難易度切り替え＆ステータスHUD */}
-      <div className="flex flex-wrap items-center justify-between gap-[var(--asobiba-space-sm)]">
-        <div className="flex items-center gap-[var(--asobiba-space-xs)]">
-          <RetroButton
-            variant={state.difficulty === 'easy' ? 'orange' : 'cream'}
-            size="sm"
-            onClick={() => handleDifficultyChange('easy')}
-          >
-            かんたん（12枚）
-          </RetroButton>
-          <RetroButton
-            variant={state.difficulty === 'normal' ? 'orange' : 'cream'}
-            size="sm"
-            onClick={() => handleDifficultyChange('normal')}
-          >
-            ふつう（16枚）
-          </RetroButton>
+      {/* 難易度切り替え（4段階）＆ステータスHUD */}
+      <div className="flex flex-col gap-[var(--asobiba-space-sm)]">
+        <div className="flex flex-wrap items-center gap-[var(--asobiba-space-xs)]">
+          {MEMORY_DIFFICULTY_LIST.map((diff) => (
+            <RetroButton
+              key={diff.id}
+              variant={state.difficulty === diff.id ? 'orange' : 'cream'}
+              size="sm"
+              onClick={() => handleDifficultyChange(diff.id)}
+            >
+              {diff.label}
+            </RetroButton>
+          ))}
         </div>
 
-        <div className="flex items-center gap-[var(--asobiba-space-sm)]">
+        <div className="flex flex-wrap items-center justify-between gap-[var(--asobiba-space-sm)] p-[var(--asobiba-space-xs)] sm:px-[var(--asobiba-space-sm)] rounded-[var(--asobiba-radius-sm)] bg-[var(--asobiba-card-bg-tint)] border border-[var(--asobiba-card-border)]">
           <span className="font-bold text-[length:var(--asobiba-text-sm)] tabular-nums">
-            手数：{state.moves}回 · ペア：{state.matchedPairs}/{state.totalPairs}
+            レベル：{activeConfig.shortLabel} · 手数：{state.moves}回 · ペア：{state.matchedPairs}/{state.totalPairs}
             {bestMoves !== null ? ` · ベスト：${bestMoves}回` : ''}
           </span>
           <RetroButton
@@ -130,9 +142,9 @@ export const MemoryTestGame: React.FC<MemoryTestGameProps> = ({ onGamePlayed }) 
 
       {/* カードグリッド */}
       <div
-        className={`grid gap-[var(--asobiba-space-sm)] max-w-lg mx-auto ${
-          state.difficulty === 'easy' ? 'grid-cols-3 sm:grid-cols-4' : 'grid-cols-4'
-        }`}
+        className={`grid mx-auto ${
+          isCompactGrid ? 'gap-[var(--asobiba-space-xs)]' : 'gap-[var(--asobiba-space-sm)]'
+        } ${gridLayoutClass}`}
       >
         {state.cards.map((card) => {
           const revealed = card.isFlipped || card.isMatched;
@@ -143,7 +155,7 @@ export const MemoryTestGame: React.FC<MemoryTestGameProps> = ({ onGamePlayed }) 
               onClick={() => handleFlip(card.uid)}
               disabled={revealed || state.isCheckingMismatch}
               aria-label={revealed ? `${card.label}のカード` : '伏せられたカード'}
-              className={`aspect-square rounded-[var(--asobiba-radius-md)] border-3 flex flex-col items-center justify-center gap-[2px] cursor-pointer transition-transform active:scale-95 ${
+              className={`aspect-square rounded-[var(--asobiba-radius-md)] border-3 flex flex-col items-center justify-center gap-[2px] p-[2px] cursor-pointer transition-transform active:scale-95 ${
                 card.isMatched
                   ? 'bg-[var(--asobiba-cat-luck-end)] border-[var(--asobiba-status-success)]'
                   : revealed
@@ -153,13 +165,19 @@ export const MemoryTestGame: React.FC<MemoryTestGameProps> = ({ onGamePlayed }) 
             >
               {revealed ? (
                 <>
-                  <PixelMemorySymbolIcon symbol={card.symbolId} size={40} />
-                  <span className="text-[length:var(--asobiba-text-xs)] font-extrabold text-[var(--asobiba-text-primary)]">
+                  <PixelMemorySymbolIcon symbol={card.symbolId} size={symbolIconSize} />
+                  <span
+                    className={`font-extrabold text-[var(--asobiba-text-primary)] leading-tight truncate max-w-full ${
+                      isCompactGrid
+                        ? 'text-[10px] sm:text-[length:var(--asobiba-text-xs)]'
+                        : 'text-[length:var(--asobiba-text-xs)]'
+                    }`}
+                  >
                     {card.label}
                   </span>
                 </>
               ) : (
-                <PixelStarIcon size={34} />
+                <PixelStarIcon size={backStarSize} />
               )}
             </button>
           );
@@ -170,7 +188,7 @@ export const MemoryTestGame: React.FC<MemoryTestGameProps> = ({ onGamePlayed }) 
       {state.isComplete && (
         <div className="asobiba-animate-pop p-[var(--asobiba-space-md)] rounded-[var(--asobiba-radius-md)] bg-[var(--asobiba-cat-luck-start)] border-2 border-[var(--asobiba-cat-luck-border)] text-center space-y-[var(--asobiba-space-sm)]">
           <p className="font-black text-[length:var(--asobiba-text-lg)] text-[var(--asobiba-cat-luck-title)]">
-            全ペア発見クリア！！（{state.moves}回で達成）
+            {activeConfig.label} 全ペア発見クリア！！（{state.moves}回で達成）
           </p>
           <RetroButton variant="pink" size="md" onClick={handleReset}>
             もう一度遊ぶ

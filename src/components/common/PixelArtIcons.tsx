@@ -254,6 +254,103 @@ export const PixelMemorySymbolIcon: React.FC<{ symbol: MemorySymbolId; size?: nu
           <rect x="7" y="9" width="2" height="1" fill={P.catPink} />
         </svg>
       );
+    case 'sword':
+      return (
+        <svg width={size} height={size} viewBox="0 0 16 16" className="pixel-art" aria-hidden="true">
+          <polygon points="11,1 14,1 14,4 7,11 5,9" fill={P.skyLight} stroke={P.ink} strokeWidth="1.2" />
+          <rect x="4" y="8" width="5" height="2" fill={P.goldMid} stroke={P.ink} strokeWidth="0.8" />
+          <rect x="2" y="11" width="3" height="3" fill={P.woodMid} stroke={P.ink} strokeWidth="0.8" />
+          <rect x="11" y="2.5" width="1.5" height="1.5" fill={P.white} />
+        </svg>
+      );
+    case 'shield':
+      return (
+        <svg width={size} height={size} viewBox="0 0 16 16" className="pixel-art" aria-hidden="true">
+          <path d="M8 1 L14 3 V8 C14 11.5 11 14 8 15 C5 14 2 11.5 2 8 V3 Z" fill={P.tunicBlue} stroke={P.goldMid} strokeWidth="1.8" />
+          <rect x="7" y="4" width="2" height="7" fill={P.goldLight} />
+          <rect x="5" y="6" width="6" height="2" fill={P.goldLight} />
+        </svg>
+      );
+    case 'key':
+      return (
+        <svg width={size} height={size} viewBox="0 0 16 16" className="pixel-art" aria-hidden="true">
+          <circle cx="5.5" cy="6" r="3.5" fill={P.goldMid} stroke={P.ink} strokeWidth="1.2" />
+          <circle cx="5.5" cy="6" r="1.4" fill={P.cream} />
+          <rect x="8.5" y="5" width="6" height="2.4" fill={P.goldLight} stroke={P.ink} strokeWidth="1" />
+          <rect x="11" y="7" width="1.8" height="3" fill={P.goldMid} />
+          <rect x="13" y="7" width="1.8" height="2.5" fill={P.goldMid} />
+        </svg>
+      );
+    case 'heart':
+      return (
+        <svg width={size} height={size} viewBox="0 0 16 16" className="pixel-art" aria-hidden="true">
+          <rect x="2" y="4" width="5" height="4" fill={P.roofRed} />
+          <rect x="9" y="4" width="5" height="4" fill={P.roofRed} />
+          <rect x="3" y="3" width="3" height="2" fill={P.roofRed} />
+          <rect x="10" y="3" width="3" height="2" fill={P.roofRed} />
+          <rect x="3" y="7" width="10" height="3" fill={P.roofRed} />
+          <rect x="5" y="10" width="6" height="2" fill={P.roofRed} />
+          <rect x="7" y="12" width="2" height="2" fill={P.roofRed} />
+          <rect x="4" y="5" width="2" height="2" fill={P.white} />
+        </svg>
+      );
+    case 'mushroom':
+      return (
+        <svg width={size} height={size} viewBox="0 0 16 16" className="pixel-art" aria-hidden="true">
+          <rect x="5.5" y="9" width="5" height="5" fill={P.cream} stroke={P.ink} strokeWidth="1.2" />
+          <path d="M2 10 C2 3 14 3 14 10 Z" fill={P.roofRed} stroke={P.ink} strokeWidth="1.2" />
+          <rect x="5" y="5.5" width="2" height="2" fill={P.white} />
+          <rect x="9.5" y="6" width="2" height="2" fill={P.white} />
+        </svg>
+      );
+    case 'apple':
+      return (
+        <svg width={size} height={size} viewBox="0 0 16 16" className="pixel-art" aria-hidden="true">
+          <rect x="7" y="2" width="2" height="3" fill={P.woodDark} />
+          <rect x="9" y="2" width="3" height="2" fill={P.cloverMid} />
+          <rect x="3" y="5" width="10" height="8" rx="3" fill={P.roofRed} stroke={P.ink} strokeWidth="1.2" />
+          <rect x="5" y="6.5" width="2" height="2.5" fill={P.white} />
+        </svg>
+      );
+    case 'coin':
+      return (
+        <svg width={size} height={size} viewBox="0 0 16 16" className="pixel-art" aria-hidden="true">
+          <circle cx="8" cy="8" r="6" fill={P.goldMid} stroke={P.ink} strokeWidth="1.4" />
+          <circle cx="8" cy="8" r="4" fill={P.goldLight} />
+          <rect x="7" y="5" width="2" height="6" fill={P.goldDark} />
+        </svg>
+      );
+    case 'wand':
+      return (
+        <svg width={size} height={size} viewBox="0 0 16 16" className="pixel-art" aria-hidden="true">
+          <line x1="3" y1="13" x2="10" y2="6" stroke={P.witchPurple} strokeWidth="2.5" />
+          <rect x="9" y="2" width="2" height="6" fill={P.goldLight} />
+          <rect x="7" y="4" width="6" height="2" fill={P.goldLight} />
+          <rect x="9" y="4" width="2" height="2" fill={P.white} />
+        </svg>
+      );
+    case 'book':
+      return (
+        <svg width={size} height={size} viewBox="0 0 16 16" className="pixel-art" aria-hidden="true">
+          <rect x="3" y="2" width="10" height="12" fill={P.witchPurple} stroke={P.ink} strokeWidth="1.3" />
+          <rect x="3" y="2" width="2.5" height="12" fill={P.witchPurpleDark} />
+          <rect x="7" y="5" width="4" height="4" fill={P.goldLight} />
+          <rect x="5.5" y="11" width="7" height="1.5" fill={P.cream} />
+        </svg>
+      );
+    case 'slime':
+      return (
+        <svg width={size} height={size} viewBox="0 0 16 16" className="pixel-art" aria-hidden="true">
+          <rect x="7" y="2" width="2" height="2" fill={P.skyTop} />
+          <rect x="5" y="4" width="6" height="3" fill={P.skyTop} />
+          <rect x="2" y="7" width="12" height="6" rx="2" fill={P.hairBlueLight} stroke={P.ink} strokeWidth="1.2" />
+          <rect x="5" y="8.5" width="2" height="2" fill={P.white} />
+          <rect x="9" y="8.5" width="2" height="2" fill={P.white} />
+          <rect x="5.6" y="9" width="1" height="1" fill={P.ink} />
+          <rect x="9.6" y="9" width="1" height="1" fill={P.ink} />
+          <rect x="6" y="11.2" width="4" height="1" fill={P.roofRed} />
+        </svg>
+      );
     default:
       return <PixelStarIcon size={size} />;
   }

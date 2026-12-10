@@ -5,7 +5,52 @@
 
 import { BaseGameEngine } from './BaseGameEngine';
 
-export type MemoryDifficulty = 'easy' | 'normal';
+export type MemoryDifficulty = 'easy' | 'normal' | 'hard' | 'expert';
+
+export interface MemoryDifficultyConfig {
+  readonly id: MemoryDifficulty;
+  readonly label: string;
+  readonly shortLabel: string;
+  readonly pairCount: number;
+  readonly cardCount: number;
+  /** 不一致時にカードが裏へ戻るまでの時間（ms）。高難易度ほど短くなり記憶力が試されます */
+  readonly mismatchDelayMs: number;
+}
+
+export const MEMORY_DIFFICULTY_LIST: readonly MemoryDifficultyConfig[] = [
+  {
+    id: 'easy',
+    label: 'かんたん（12枚）',
+    shortLabel: 'かんたん',
+    pairCount: 6,
+    cardCount: 12,
+    mismatchDelayMs: 750,
+  },
+  {
+    id: 'normal',
+    label: 'ふつう（16枚）',
+    shortLabel: 'ふつう',
+    pairCount: 8,
+    cardCount: 16,
+    mismatchDelayMs: 700,
+  },
+  {
+    id: 'hard',
+    label: 'むずかしい（24枚）',
+    shortLabel: 'むずかしい',
+    pairCount: 12,
+    cardCount: 24,
+    mismatchDelayMs: 600,
+  },
+  {
+    id: 'expert',
+    label: 'げきむず（36枚）',
+    shortLabel: 'げきむず',
+    pairCount: 18,
+    cardCount: 36,
+    mismatchDelayMs: 480,
+  },
+];
 
 export type MemorySymbolId =
   | 'crown'
@@ -15,7 +60,17 @@ export type MemorySymbolId =
   | 'potion'
   | 'chest'
   | 'flower'
-  | 'cat';
+  | 'cat'
+  | 'sword'
+  | 'shield'
+  | 'key'
+  | 'heart'
+  | 'mushroom'
+  | 'apple'
+  | 'coin'
+  | 'wand'
+  | 'book'
+  | 'slime';
 
 export interface MemoryCard {
   readonly uid: string;
@@ -45,6 +100,16 @@ const ALL_SYMBOLS: readonly { id: MemorySymbolId; label: string }[] = [
   { id: 'chest', label: 'たからばこ' },
   { id: 'flower', label: 'おはな' },
   { id: 'cat', label: 'くろねこ' },
+  { id: 'sword', label: 'けん' },
+  { id: 'shield', label: 'たて' },
+  { id: 'key', label: 'かぎ' },
+  { id: 'heart', label: 'ハート' },
+  { id: 'mushroom', label: 'きのこ' },
+  { id: 'apple', label: 'りんご' },
+  { id: 'coin', label: 'コイン' },
+  { id: 'wand', label: 'つえ' },
+  { id: 'book', label: 'まどう書' },
+  { id: 'slime', label: 'スライム' },
 ];
 
 export class MemoryTestEngine extends BaseGameEngine<MemoryTestState> {
@@ -52,8 +117,18 @@ export class MemoryTestEngine extends BaseGameEngine<MemoryTestState> {
     super(MemoryTestEngine.createDeckState(difficulty));
   }
 
+  /**
+   * 難易度IDに対応する設定を安全に取得します。
+   */
+  public static getDifficultyConfig(difficulty: MemoryDifficulty): MemoryDifficultyConfig {
+    return (
+      MEMORY_DIFFICULTY_LIST.find((item) => item.id === difficulty) ?? MEMORY_DIFFICULTY_LIST[0]
+    );
+  }
+
   private static createDeckState(difficulty: MemoryDifficulty): MemoryTestState {
-    const pairCount = difficulty === 'easy' ? 6 : 8;
+    const config = MemoryTestEngine.getDifficultyConfig(difficulty);
+    const pairCount = Math.min(config.pairCount, ALL_SYMBOLS.length);
     const chosen = ALL_SYMBOLS.slice(0, pairCount);
     const deck: MemoryCard[] = [];
 
@@ -85,7 +160,7 @@ export class MemoryTestEngine extends BaseGameEngine<MemoryTestState> {
     }
 
     return {
-      difficulty,
+      difficulty: config.id,
       cards: deck,
       selectedIds: [],
       moves: 0,
