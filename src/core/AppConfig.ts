@@ -31,7 +31,7 @@ export enum PageRoute {
 
 export class AppConfig {
   /** アプリバージョン（修正のたびに3桁目をインクリメントする） */
-  public static readonly VERSION = '1.0.7';
+  public static readonly VERSION = '1.0.10';
   public static readonly SITE_NAME = 'ASOBIBA';
   public static readonly SITE_NAME_JA = 'あそびば。';
   public static readonly CATCHPHRASE = 'ちょっと遊ぼう。ちょっと夢中になろう。';
@@ -40,9 +40,14 @@ export class AppConfig {
 
   /** トップ画面メインビジュアル用の画像アセットパス（public 配下の相対パス） */
   public static readonly HERO_ASSETS = {
-    background: 'assets/aistudio/1a522be1f1da18c0_be9feb85.png',
+    background: 'assets/aistudio/d86e42c7b012cd32_887843b8.png',
     boyCharacter: 'assets/aistudio/ac3942bd53502573_46f441b9.png',
     catCharacter: 'assets/aistudio/6dd100088c8a5b07_47c4d843.png',
+  } as const;
+
+  /** おすすめゲームバナー用の画像アセットパス（public 配下の相対パス） */
+  public static readonly FEATURED_ASSETS = {
+    wizardCharacter: 'assets/aistudio/asobiba_wizard_transparent_00bd1907.png',
   } as const;
 
   /**

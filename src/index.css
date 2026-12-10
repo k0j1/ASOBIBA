@@ -349,6 +349,12 @@
   filter: drop-shadow(0 3px 0 rgba(43, 27, 23, 0.25));
 }
 
+.asobiba-featured-wizard {
+  width: clamp(92px, 24vw, 126px);
+  height: auto;
+  filter: var(--asobiba-shadow-sprite);
+}
+
 .font-pixel {
   font-family: var(--asobiba-font-pixel);
 }

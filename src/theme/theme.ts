@@ -193,6 +193,7 @@ export interface ThemeTokens {
     readonly ribbon: string;
     readonly headerBar: string;
     readonly wheelOuter: string;
+    readonly spriteDropShadow: string;
   };
   readonly transitions: {
     readonly fast: string;
@@ -400,6 +401,7 @@ export const ASOBIBA_THEME: ThemeTokens = {
     ribbon: '0 3px 0 rgba(70, 20, 10, 0.3)',
     headerBar: '0 4px 0 rgba(107, 51, 20, 0.35)',
     wheelOuter: '0 10px 24px rgba(45, 28, 102, 0.26)',
+    spriteDropShadow: 'drop-shadow(0 3px 0 rgba(43, 27, 23, 0.22))',
   },
   transitions: {
     fast: '140ms cubic-bezier(0.16, 1, 0.3, 1)',
@@ -568,6 +570,7 @@ export class ThemeManager {
         '--asobiba-shadow-ribbon': shadows.ribbon,
         '--asobiba-shadow-header': shadows.headerBar,
         '--asobiba-shadow-wheel': shadows.wheelOuter,
+        '--asobiba-shadow-sprite': shadows.spriteDropShadow,
 
         '--asobiba-transition-fast': transitions.fast,
         '--asobiba-transition-normal': transitions.normal,
