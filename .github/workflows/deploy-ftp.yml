@@ -1,0 +1,149 @@
+# レンタルサーバー向け FTP 自動デプロイワークフロー
+# main / master ブランチへの push または手動実行（workflow_dispatch）時に
+# 型チェック・本番ビルド・SPA用 .htaccess 生成を行い、FTP / FTPS で公開先へ同期します。
+#
+# 【GitHub リポジトリの Settings > Secrets and variables > Actions に設定する項目】
+# 必須 Secrets:
+#   - FTP_SERVER     : FTPホスト名（例: svXXXX.xserver.jp / ftp.example.com）
+#   - FTP_USERNAME   : FTPユーザー名
+#   - FTP_PASSWORD   : FTPパスワード
+# 任意 Secrets または Variables（未設定時は括弧内のデフォルト値を使用）:
+#   - FTP_SERVER_DIR : 公開先ディレクトリ（例: /example.com/public_html/、未設定時: ./）
+#   - FTP_PORT       : FTPポート番号（未設定時: 21）
+#   - FTP_PROTOCOL   : 接続プロトコル ftps / ftp / ftps-legacy（未設定時: ftps）
+#   - FTP_SECURITY   : TLS証明書検証 loose / strict（未設定時: loose）
+#   - FTP_BASE_PATH  : サブディレクトリ公開時のベースパス（例: /asobiba/、未設定時: /）
+
+name: Deploy ASOBIBA to Rental Server (FTP)
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  # FTP転送の途中中断によるファイル不整合を防ぐため、進行中ジョブはキャンセルしない
+  group: ftp-deploy
+  cancel-in-progress: false
+
+jobs:
+  build-and-deploy-ftp:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Validate FTP configuration and normalize paths
+        env:
+          FTP_SERVER: ${{ secrets.FTP_SERVER }}
+          FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          RAW_SERVER_DIR: ${{ secrets.FTP_SERVER_DIR || vars.FTP_SERVER_DIR || './' }}
+          RAW_PORT: ${{ secrets.FTP_PORT || vars.FTP_PORT || '21' }}
+          RAW_PROTOCOL: ${{ secrets.FTP_PROTOCOL || vars.FTP_PROTOCOL || 'ftps' }}
+          RAW_SECURITY: ${{ secrets.FTP_SECURITY || vars.FTP_SECURITY || 'loose' }}
+          RAW_BASE_PATH: ${{ secrets.FTP_BASE_PATH || vars.FTP_BASE_PATH || '/' }}
+        run: |
+          if [ -z "$FTP_SERVER" ] || [ -z "$FTP_USERNAME" ] || [ -z "$FTP_PASSWORD" ]; then
+            echo "::error::FTPデプロイに必要なSecrets（FTP_SERVER, FTP_USERNAME, FTP_PASSWORD）が設定されていません。GitHubリポジトリの Settings > Secrets and variables > Actions から登録してください。"
+            exit 1
+          fi
+
+          # server-dir の末尾スラッシュを正規化（FTP-Deploy-Action 要件）
+          NORMALIZED_SERVER_DIR="${RAW_SERVER_DIR%/}/"
+
+          # base-path の先頭・末尾スラッシュを正規化（Viteビルド & .htaccess RewriteBase 用）
+          TRIMMED_BASE="${RAW_BASE_PATH#/}"
+          TRIMMED_BASE="${TRIMMED_BASE%/}"
+          if [ -z "$TRIMMED_BASE" ]; then
+            NORMALIZED_BASE_PATH="/"
+          else
+            NORMALIZED_BASE_PATH="/${TRIMMED_BASE}/"
+          fi
+
+          # protocol / security の妥当性チェック
+          case "$RAW_PROTOCOL" in
+            ftp|ftps|ftps-legacy) ;;
+            *)
+              echo "::error::FTP_PROTOCOL は ftp / ftps / ftps-legacy のいずれかを指定してください。"
+              exit 1
+              ;;
+          esac
+
+          case "$RAW_SECURITY" in
+            strict|loose) ;;
+            *)
+              echo "::error::FTP_SECURITY は strict / loose のいずれかを指定してください。"
+              exit 1
+              ;;
+          esac
+
+          {
+            echo "RESOLVED_SERVER_DIR=${NORMALIZED_SERVER_DIR}"
+            echo "RESOLVED_PORT=${RAW_PORT}"
+            echo "RESOLVED_PROTOCOL=${RAW_PROTOCOL}"
+            echo "RESOLVED_SECURITY=${RAW_SECURITY}"
+            echo "RESOLVED_BASE_PATH=${NORMALIZED_BASE_PATH}"
+          } >> "$GITHUB_ENV"
+
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install dependencies
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci
+          else
+            npm install
+          fi
+
+      - name: Type check
+        run: npm run lint
+
+      - name: Build production bundle
+        env:
+          VITE_BASE_PATH: ${{ env.RESOLVED_BASE_PATH }}
+        run: npm run build
+
+      - name: Generate Apache .htaccess for SPA routing
+        run: |
+          if [ ! -f dist/index.html ]; then
+            echo "::error::ビルド成果物 dist/index.html が見つかりません。"
+            exit 1
+          fi
+
+          cat <<EOF > dist/.htaccess
+          # ASOBIBA SPA ルーティング設定（ブラウザの戻る/進む・URL直打ち・リロード対応）
+          <IfModule mod_rewrite.c>
+            RewriteEngine On
+            RewriteBase ${RESOLVED_BASE_PATH}
+            RewriteRule ^index\.html$ - [L]
+            RewriteCond %{REQUEST_FILENAME} !-f
+            RewriteCond %{REQUEST_FILENAME} !-d
+            RewriteRule . index.html [L]
+          </IfModule>
+          EOF
+
+      - name: Deploy files to rental server via FTP
+        uses: SamKirkland/FTP-Deploy-Action@v4.4.0
+        with:
+          server: ${{ secrets.FTP_SERVER }}
+          username: ${{ secrets.FTP_USERNAME }}
+          password: ${{ secrets.FTP_PASSWORD }}
+          port: ${{ env.RESOLVED_PORT }}
+          protocol: ${{ env.RESOLVED_PROTOCOL }}
+          security: ${{ env.RESOLVED_SECURITY }}
+          local-dir: ./dist/
+          server-dir: ${{ env.RESOLVED_SERVER_DIR }}
+          exclude: |
+            **/.git*
+            **/.git*/**
+            **/.DS_Store
+            **/node_modules/**
