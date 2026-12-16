@@ -18,6 +18,7 @@ import {
 } from './components/common/PixelArtIcons';
 import { RetroButton } from './components/common/RetroButton';
 import { SectionRibbon } from './components/common/SectionRibbon';
+import { SplashScreen } from './components/common/SplashScreen';
 import { DiceChallengeGame } from './components/games/DiceChallengeGame';
 import { FortuneWheelGame } from './components/games/FortuneWheelGame';
 import { GamePageLayout } from './components/games/GamePageLayout';
@@ -337,6 +338,7 @@ export default function App() {
       }
     >
       <div className="min-h-screen flex flex-col bg-[var(--asobiba-page-bg)] text-[var(--asobiba-text-primary)]">
+        <SplashScreen />
         <Header currentRoute={route} onNavigate={handleNavigate} />
         <main className="flex-1 w-full">{renderMainContent()}</main>
         <Footer onNavigate={handleNavigate} />

@@ -435,14 +435,54 @@
   animation: asobiba-pop 280ms cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
 }
 
+/* 起動時スプラッシュ画面（すべてグローバルテーマ変数を参照） */
+@keyframes asobiba-splash-enter {
+  0% {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.asobiba-splash-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: var(--asobiba-z-splash);
+  background-color: var(--asobiba-splash-bg);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--asobiba-space-lg);
+  opacity: 1;
+  transition: opacity var(--asobiba-transition-splash);
+}
+
+.asobiba-splash-overlay-exit {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.asobiba-splash-logo {
+  width: min(82vw, 480px);
+  max-height: 62vh;
+  height: auto;
+  object-fit: contain;
+  animation: asobiba-splash-enter 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .asobiba-animate-float,
   .asobiba-animate-pop,
   .asobiba-tile-spawn,
-  .asobiba-tile-merge {
+  .asobiba-tile-merge,
+  .asobiba-splash-logo {
     animation: none;
   }
-  .asobiba-combine-tile-pos {
+  .asobiba-combine-tile-pos,
+  .asobiba-splash-overlay {
     transition: none;
   }
   html {

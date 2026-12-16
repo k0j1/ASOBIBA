@@ -13,12 +13,18 @@ function resolveBasePath(rawBase?: string): string {
     if (!rawBase || !rawBase.trim()) {
       return '/';
     }
-    const trimmed = rawBase.trim();
+    const trimmed = rawBase
+      .trim()
+      .replace(/^['"`]+|['"`]+$/g, '')
+      .trim();
+    if (!trimmed || trimmed === '/') {
+      return '/';
+    }
     if (trimmed === './') {
       return './';
     }
-    const withLeading = trimmed.startsWith('/') ? trimmed : `/${trimmed}`;
-    return withLeading.endsWith('/') ? withLeading : `${withLeading}/`;
+    const stripped = trimmed.replace(/^\/+|\/+$/g, '');
+    return stripped ? `/${stripped}/` : '/';
   } catch (error) {
     console.error('[vite.config] ベースパスの解決に失敗したためデフォルト値を使用します:', error);
     return '/';

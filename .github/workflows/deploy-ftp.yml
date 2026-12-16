@@ -2,17 +2,17 @@
 # main / master ブランチへの push または手動実行（workflow_dispatch）時に
 # 型チェック・本番ビルド・SPA用 .htaccess 生成を行い、FTP / FTPS で公開先へ同期します。
 #
-# 【GitHub リポジトリの Settings > Secrets and variables > Actions に設定する項目】
+# 【GitHub リポジトリの Settings > Secrets and variables > Actions（Repository側）に設定する項目】
 # 必須 Secrets:
 #   - FTP_SERVER     : FTPホスト名（例: svXXXX.xserver.jp / ftp.example.com）
 #   - FTP_USERNAME   : FTPユーザー名
 #   - FTP_PASSWORD   : FTPパスワード
-# 任意 Secrets または Variables（未設定時は括弧内のデフォルト値を使用）:
-#   - FTP_SERVER_DIR : 公開先ディレクトリ（例: /example.com/public_html/、未設定時: ./）
+# 任意 Variables（推奨）または Secrets（未設定時は括弧内のデフォルト値を使用）:
+#   - FTP_SERVER_DIR : FTPサーバー上のアップロード先ディレクトリ（例: /public_html/ASOBIBA/、未設定時: ./）
+#   - FTP_BASE_PATH  : ブラウザ公開URLのベースパス（例: /ASOBIBA/、ドメイン直下なら未設定または /）
 #   - FTP_PORT       : FTPポート番号（未設定時: 21）
 #   - FTP_PROTOCOL   : 接続プロトコル ftps / ftp / ftps-legacy（未設定時: ftps）
 #   - FTP_SECURITY   : TLS証明書検証 loose / strict（未設定時: loose）
-#   - FTP_BASE_PATH  : サブディレクトリ公開時のベースパス（例: /asobiba/、未設定時: /）
 
 name: Deploy ASOBIBA to Rental Server (FTP)
 
@@ -40,31 +40,93 @@ jobs:
           FTP_SERVER: ${{ secrets.FTP_SERVER }}
           FTP_USERNAME: ${{ secrets.FTP_USERNAME }}
           FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
-          RAW_SERVER_DIR: ${{ secrets.FTP_SERVER_DIR || vars.FTP_SERVER_DIR || './' }}
-          RAW_PORT: ${{ secrets.FTP_PORT || vars.FTP_PORT || '21' }}
-          RAW_PROTOCOL: ${{ secrets.FTP_PROTOCOL || vars.FTP_PROTOCOL || 'ftps' }}
-          RAW_SECURITY: ${{ secrets.FTP_SECURITY || vars.FTP_SECURITY || 'loose' }}
-          RAW_BASE_PATH: ${{ secrets.FTP_BASE_PATH || vars.FTP_BASE_PATH || '/' }}
+          SECRET_SERVER_DIR: ${{ secrets.FTP_SERVER_DIR }}
+          VAR_SERVER_DIR: ${{ vars.FTP_SERVER_DIR }}
+          RAW_PORT: ${{ secrets.FTP_PORT || vars.FTP_PORT }}
+          RAW_PROTOCOL: ${{ secrets.FTP_PROTOCOL || vars.FTP_PROTOCOL }}
+          RAW_SECURITY: ${{ secrets.FTP_SECURITY || vars.FTP_SECURITY }}
+          SECRET_BASE_PATH: ${{ secrets.FTP_BASE_PATH }}
+          VAR_BASE_PATH: ${{ vars.FTP_BASE_PATH }}
         run: |
           if [ -z "$FTP_SERVER" ] || [ -z "$FTP_USERNAME" ] || [ -z "$FTP_PASSWORD" ]; then
-            echo "::error::FTPデプロイに必要なSecrets（FTP_SERVER, FTP_USERNAME, FTP_PASSWORD）が設定されていません。GitHubリポジトリの Settings > Secrets and variables > Actions から登録してください。"
+            echo "::error::FTPデプロイに必要なSecrets（FTP_SERVER, FTP_USERNAME, FTP_PASSWORD）が設定されていません。GitHubリポジトリの Settings > Secrets and variables > Actions（Repository側）から登録してください。"
             exit 1
           fi
 
-          # server-dir の末尾スラッシュを正規化（FTP-Deploy-Action 要件）
-          NORMALIZED_SERVER_DIR="${RAW_SERVER_DIR%/}/"
+          # 前後の空白・改行・誤入力されたクォート／バッククォートを安全に除去するヘルパー
+          sanitize_value() {
+            printf '%s' "$1" | tr -d '\r\n' | sed -E "s/^[[:space:]'\"\`]+//; s/[[:space:]'\"\`]+$//"
+          }
+
+          # FTP_SERVER_DIR の読み込み元を明示（Secrets 優先、なければ Variables）
+          if [ -n "$(sanitize_value "${SECRET_SERVER_DIR}")" ]; then
+            CLEAN_SERVER_DIR="$(sanitize_value "${SECRET_SERVER_DIR}")"
+            echo "FTP_SERVER_DIR を Repository Secrets から読み込みました。"
+          elif [ -n "$(sanitize_value "${VAR_SERVER_DIR}")" ]; then
+            CLEAN_SERVER_DIR="$(sanitize_value "${VAR_SERVER_DIR}")"
+            echo "FTP_SERVER_DIR を Repository Variables から読み込みました（値: ${CLEAN_SERVER_DIR}）。"
+          else
+            CLEAN_SERVER_DIR=""
+            echo "::warning::FTP_SERVER_DIR が Repository Secrets / Variables のどちらにも設定されていません（変数名の綴り・大文字小文字、または Environment 側に入っていないか確認してください）。"
+          fi
+
+          # FTP_BASE_PATH の読み込み元を明示（Secrets 優先、なければ Variables）
+          if [ -n "$(sanitize_value "${SECRET_BASE_PATH}")" ]; then
+            CLEAN_BASE_PATH="$(sanitize_value "${SECRET_BASE_PATH}")"
+            echo "FTP_BASE_PATH を Repository Secrets から読み込みました。"
+          elif [ -n "$(sanitize_value "${VAR_BASE_PATH}")" ]; then
+            CLEAN_BASE_PATH="$(sanitize_value "${VAR_BASE_PATH}")"
+            echo "FTP_BASE_PATH を Repository Variables から読み込みました（値: ${CLEAN_BASE_PATH}）。"
+          else
+            CLEAN_BASE_PATH="/"
+            echo "::notice::FTP_BASE_PATH が未設定のため既定値（/）を使用します。"
+          fi
+
+          CLEAN_PORT="$(sanitize_value "${RAW_PORT}")"
+          CLEAN_PROTOCOL="$(sanitize_value "${RAW_PROTOCOL}")"
+          CLEAN_SECURITY="$(sanitize_value "${RAW_SECURITY}")"
+          CLEAN_PORT="${CLEAN_PORT:-21}"
+          CLEAN_PROTOCOL="${CLEAN_PROTOCOL:-ftps}"
+          CLEAN_SECURITY="${CLEAN_SECURITY:-loose}"
 
           # base-path の先頭・末尾スラッシュを正規化（Viteビルド & .htaccess RewriteBase 用）
-          TRIMMED_BASE="${RAW_BASE_PATH#/}"
-          TRIMMED_BASE="${TRIMMED_BASE%/}"
+          TRIMMED_BASE="$(printf '%s' "$CLEAN_BASE_PATH" | sed -E 's:^/+::; s:/+$::')"
           if [ -z "$TRIMMED_BASE" ]; then
             NORMALIZED_BASE_PATH="/"
           else
             NORMALIZED_BASE_PATH="/${TRIMMED_BASE}/"
           fi
 
+          # サブディレクトリ公開（FTP_BASE_PATH != /）なのに FTP_SERVER_DIR が未設定の場合、
+          # 誤ってFTPルート（./）へ上書きアップロードする事故を防ぐためエラーで停止する
+          if [ -z "$CLEAN_SERVER_DIR" ]; then
+            if [ "$NORMALIZED_BASE_PATH" != "/" ]; then
+              echo "::error::FTP_BASE_PATH（${NORMALIZED_BASE_PATH}）が指定されていますが、FTP_SERVER_DIR が未設定（空）のためルート（./）への誤アップロードを防止して中断しました。Repository Variables または Secrets に FTP_SERVER_DIR（例: /public_html${NORMALIZED_BASE_PATH} や ./ASOBIBA/、ログイン直下がそのまま公開先の場合は ./）を明示設定してください。"
+              exit 1
+            fi
+            echo "::notice::FTP_SERVER_DIR が未設定のため既定値（./）を使用します。"
+            CLEAN_SERVER_DIR="./"
+          fi
+
+          # server-dir の末尾スラッシュを正規化（FTP-Deploy-Action 要件）
+          if [ "$CLEAN_SERVER_DIR" = "/" ]; then
+            NORMALIZED_SERVER_DIR="/"
+          elif [ "$CLEAN_SERVER_DIR" = "." ] || [ "$CLEAN_SERVER_DIR" = "./" ]; then
+            NORMALIZED_SERVER_DIR="./"
+          else
+            STRIPPED_SERVER_DIR="$(printf '%s' "$CLEAN_SERVER_DIR" | sed -E 's:/+$::')"
+            case "$STRIPPED_SERVER_DIR" in
+              /*|./*)
+                NORMALIZED_SERVER_DIR="${STRIPPED_SERVER_DIR}/"
+                ;;
+              *)
+                NORMALIZED_SERVER_DIR="./${STRIPPED_SERVER_DIR}/"
+                ;;
+            esac
+          fi
+
           # protocol / security の妥当性チェック
-          case "$RAW_PROTOCOL" in
+          case "$CLEAN_PROTOCOL" in
             ftp|ftps|ftps-legacy) ;;
             *)
               echo "::error::FTP_PROTOCOL は ftp / ftps / ftps-legacy のいずれかを指定してください。"
@@ -72,7 +134,7 @@ jobs:
               ;;
           esac
 
-          case "$RAW_SECURITY" in
+          case "$CLEAN_SECURITY" in
             strict|loose) ;;
             *)
               echo "::error::FTP_SECURITY は strict / loose のいずれかを指定してください。"
@@ -82,10 +144,11 @@ jobs:
 
           {
             echo "RESOLVED_SERVER_DIR=${NORMALIZED_SERVER_DIR}"
-            echo "RESOLVED_PORT=${RAW_PORT}"
-            echo "RESOLVED_PROTOCOL=${RAW_PROTOCOL}"
-            echo "RESOLVED_SECURITY=${RAW_SECURITY}"
+            echo "RESOLVED_PORT=${CLEAN_PORT}"
+            echo "RESOLVED_PROTOCOL=${CLEAN_PROTOCOL}"
+            echo "RESOLVED_SECURITY=${CLEAN_SECURITY}"
             echo "RESOLVED_BASE_PATH=${NORMALIZED_BASE_PATH}"
+            echo "VITE_BASE_PATH=${NORMALIZED_BASE_PATH}"
           } >> "$GITHUB_ENV"
 
       - name: Checkout repository
@@ -110,15 +173,20 @@ jobs:
       - name: Build production bundle
         env:
           VITE_BASE_PATH: ${{ env.RESOLVED_BASE_PATH }}
-        run: npm run build
-
-      - name: Generate Apache .htaccess for SPA routing
         run: |
+          npm run build
           if [ ! -f dist/index.html ]; then
             echo "::error::ビルド成果物 dist/index.html が見つかりません。"
             exit 1
           fi
+          if ! grep -Fq "${RESOLVED_BASE_PATH}assets/" dist/index.html; then
+            echo "::error::dist/index.html にベースパス（${RESOLVED_BASE_PATH}）が正しく反映されていません。"
+            exit 1
+          fi
+          echo "Verified base path in dist/index.html."
 
+      - name: Generate Apache .htaccess for SPA routing
+        run: |
           cat <<EOF > dist/.htaccess
           # ASOBIBA SPA ルーティング設定（ブラウザの戻る/進む・URL直打ち・リロード対応）
           <IfModule mod_rewrite.c>

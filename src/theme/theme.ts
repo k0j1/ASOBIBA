@@ -16,6 +16,7 @@ export interface ThemeTokens {
     readonly dividerGold: string;
     readonly newTrayBg: string;
     readonly newTrayBorder: string;
+    readonly splashBg: string;
 
     // ヘッダー・フッター
     readonly headerGradientTop: string;
@@ -199,12 +200,14 @@ export interface ThemeTokens {
     readonly fast: string;
     readonly normal: string;
     readonly bounce: string;
+    readonly splashFade: string;
   };
   readonly zIndex: {
     readonly base: number;
     readonly ribbon: number;
     readonly stickyHeader: number;
     readonly modal: number;
+    readonly splash: number;
   };
 }
 
@@ -222,6 +225,7 @@ export const ASOBIBA_THEME: ThemeTokens = {
     dividerGold: '#E8BC6B',
     newTrayBg: '#ECEBFF',
     newTrayBorder: '#9792E3',
+    splashBg: '#FFFFFF',
 
     headerGradientTop: '#FFB22C',
     headerGradientBottom: '#EB7D14',
@@ -407,12 +411,14 @@ export const ASOBIBA_THEME: ThemeTokens = {
     fast: '140ms cubic-bezier(0.16, 1, 0.3, 1)',
     normal: '220ms cubic-bezier(0.16, 1, 0.3, 1)',
     bounce: '300ms cubic-bezier(0.34, 1.56, 0.64, 1)',
+    splashFade: '380ms cubic-bezier(0.16, 1, 0.3, 1)',
   },
   zIndex: {
     base: 1,
     ribbon: 10,
     stickyHeader: 40,
     modal: 60,
+    splash: 100,
   },
 };
 
@@ -451,6 +457,7 @@ export class ThemeManager {
         '--asobiba-divider-gold': colors.dividerGold,
         '--asobiba-new-tray-bg': colors.newTrayBg,
         '--asobiba-new-tray-border': colors.newTrayBorder,
+        '--asobiba-splash-bg': colors.splashBg,
 
         '--asobiba-header-top': colors.headerGradientTop,
         '--asobiba-header-bottom': colors.headerGradientBottom,
@@ -575,11 +582,13 @@ export class ThemeManager {
         '--asobiba-transition-fast': transitions.fast,
         '--asobiba-transition-normal': transitions.normal,
         '--asobiba-transition-bounce': transitions.bounce,
+        '--asobiba-transition-splash': transitions.splashFade,
 
         '--asobiba-z-base': String(zIndex.base),
         '--asobiba-z-ribbon': String(zIndex.ribbon),
         '--asobiba-z-header': String(zIndex.stickyHeader),
         '--asobiba-z-modal': String(zIndex.modal),
+        '--asobiba-z-splash': String(zIndex.splash),
       };
 
       for (const [key, value] of Object.entries(cssVarMap)) {

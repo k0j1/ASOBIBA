@@ -192,10 +192,14 @@ export class RouterService {
     }
 
     const baseWithoutTrailingSlash = this.basePath.slice(0, -1);
-    if (pathname === baseWithoutTrailingSlash || pathname === this.basePath) {
+    const lowerPathname = pathname.toLowerCase();
+    const lowerBase = this.basePath.toLowerCase();
+    const lowerBaseWithoutSlash = baseWithoutTrailingSlash.toLowerCase();
+
+    if (lowerPathname === lowerBaseWithoutSlash || lowerPathname === lowerBase) {
       return '';
     }
-    if (pathname.startsWith(this.basePath)) {
+    if (lowerPathname.startsWith(lowerBase)) {
       return pathname.slice(this.basePath.length);
     }
 
