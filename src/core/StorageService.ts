@@ -17,6 +17,8 @@ export interface PersistedUserData {
   highScores: Record<string, number>;
   bestMoves: Record<string, number>;
   fortuneHistory: FortuneHistoryEntry[];
+  recentLuckyItems: string[];
+  recentLuckyItemKinds: string[];
 }
 
 const STORAGE_KEY = 'asobiba_platform_data_v1';
@@ -34,6 +36,8 @@ const DEFAULT_DATA: PersistedUserData = {
   highScores: {},
   bestMoves: {},
   fortuneHistory: [],
+  recentLuckyItems: [],
+  recentLuckyItemKinds: [],
 };
 
 export class StorageService {
@@ -53,6 +57,8 @@ export class StorageService {
       highScores: { ...data.highScores },
       bestMoves: { ...data.bestMoves },
       fortuneHistory: [...data.fortuneHistory],
+      recentLuckyItems: [...data.recentLuckyItems],
+      recentLuckyItemKinds: [...data.recentLuckyItemKinds],
     };
   }
 
@@ -83,6 +89,12 @@ export class StorageService {
         bestMoves:
           parsed.bestMoves && typeof parsed.bestMoves === 'object' ? { ...parsed.bestMoves } : {},
         fortuneHistory: Array.isArray(parsed.fortuneHistory) ? [...parsed.fortuneHistory] : [],
+        recentLuckyItems: Array.isArray(parsed.recentLuckyItems)
+          ? parsed.recentLuckyItems.filter((item): item is string => typeof item === 'string')
+          : [],
+        recentLuckyItemKinds: Array.isArray(parsed.recentLuckyItemKinds)
+          ? parsed.recentLuckyItemKinds.filter((kind): kind is string => typeof kind === 'string')
+          : [],
       };
       this.memoryFallback = this.cloneData(merged);
       return merged;
@@ -165,9 +177,13 @@ export class StorageService {
   }
 
   /**
-   * フォーチュンホイールの結果記録とプレイ回数加算を1トランザクションで実行します。
+   * フォーチュンホイールの結果記録・プレイ回数加算・ラッキーアイテム履歴保存を1トランザクションで実行します。
    */
-  public recordFortuneResult(label: string): FortuneHistoryEntry[] {
+  public recordFortuneResult(
+    label: string,
+    luckyItem?: string,
+    luckyItemKind?: string
+  ): FortuneHistoryEntry[] {
     let updatedHistory: FortuneHistoryEntry[] = [];
     this.runTransaction((draft) => {
       const currentCount = draft.playCounts[GameId.FORTUNE_WHEEL] ?? 0;
@@ -178,6 +194,18 @@ export class StorageService {
         timestamp: Date.now(),
       };
       draft.fortuneHistory = [entry, ...draft.fortuneHistory].slice(0, 8);
+      if (luckyItem) {
+        draft.recentLuckyItems = [
+          luckyItem,
+          ...draft.recentLuckyItems.filter((item) => item !== luckyItem),
+        ].slice(0, 200);
+      }
+      if (luckyItemKind) {
+        draft.recentLuckyItemKinds = [
+          luckyItemKind,
+          ...draft.recentLuckyItemKinds.filter((kind) => kind !== luckyItemKind),
+        ].slice(0, 60);
+      }
       updatedHistory = [...draft.fortuneHistory];
     });
     return updatedHistory;
@@ -185,6 +213,17 @@ export class StorageService {
 
   public getFortuneHistory(): FortuneHistoryEntry[] {
     return this.load().fortuneHistory;
+  }
+
+  public getRecentLuckyItemState(): {
+    readonly recentItems: readonly string[];
+    readonly recentKinds: readonly string[];
+  } {
+    const data = this.load();
+    return {
+      recentItems: data.recentLuckyItems,
+      recentKinds: data.recentLuckyItemKinds,
+    };
   }
 }
 

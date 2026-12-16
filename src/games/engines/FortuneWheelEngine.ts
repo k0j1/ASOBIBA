@@ -4,8 +4,10 @@
  * 抽選結果とルーレット停止位置を厳密に一致させる角度計算を行います。
  */
 
+import { storageService } from '../../core/StorageService';
 import { ASOBIBA_THEME } from '../../theme/theme';
 import { BaseGameEngine } from './BaseGameEngine';
+import { GeneratedLuckyItem, LuckyItemGenerator } from './LuckyItemGenerator';
 
 export enum FortuneOutcomeTone {
   SUPER = 'super',
@@ -25,6 +27,7 @@ export interface FortuneSegment {
   readonly headline: string;
   readonly message: string;
   readonly luckyItem: string;
+  readonly luckyItemKind: string;
   readonly tone: FortuneOutcomeTone;
 }
 
@@ -46,14 +49,20 @@ export class FortuneWheelEngine extends BaseGameEngine<FortuneWheelState> {
   public static readonly SEGMENT_ANGLE = 360 / FortuneWheelEngine.SEGMENT_COUNT;
 
   private readonly segments: readonly FortuneSegment[];
+  private readonly luckyItemGenerator: LuckyItemGenerator;
 
-  constructor() {
+  constructor(luckyItemGenerator?: LuckyItemGenerator) {
     super({
       isSpinning: false,
       currentRotation: 0,
       selectedSegment: null,
       spinCount: 0,
     });
+
+    const persisted = storageService.getRecentLuckyItemState();
+    this.luckyItemGenerator =
+      luckyItemGenerator ??
+      new LuckyItemGenerator(persisted.recentItems, persisted.recentKinds);
 
     const wheelColors = ASOBIBA_THEME.colors.wheelSegments;
     this.segments = [
@@ -66,7 +75,8 @@ export class FortuneWheelEngine extends BaseGameEngine<FortuneWheelState> {
         iconType: 'crown',
         headline: 'おめでとう！最高の大吉！',
         message: '何をやっても絶好調な一日！新しいことにチャレンジすると嬉しい発見がありそう。',
-        luckyItem: 'きんいろの王冠',
+        luckyItem: '黄色い傘',
+        luckyItemKind: '傘',
         tone: FortuneOutcomeTone.SUPER,
       },
       {
@@ -78,7 +88,8 @@ export class FortuneWheelEngine extends BaseGameEngine<FortuneWheelState> {
         iconType: 'flower',
         headline: 'とってもいい感じの中吉！',
         message: '穏やかでハッピーな時間が流れます。好きな飲み物でほっと一息つくのも吉。',
-        luckyItem: 'ピンクのお花',
+        luckyItem: 'コーヒー',
+        luckyItemKind: 'コーヒー',
         tone: FortuneOutcomeTone.GOOD,
       },
       {
@@ -90,7 +101,8 @@ export class FortuneWheelEngine extends BaseGameEngine<FortuneWheelState> {
         iconType: 'clover',
         headline: 'ささやかな幸せの小吉！',
         message: '身近なところに小さなラッキーが隠れています。いつもの道を少しだけ楽しんでみよう。',
-        luckyItem: 'よつばのクローバー',
+        luckyItem: '青いハンカチ',
+        luckyItemKind: 'ハンカチ',
         tone: FortuneOutcomeTone.GOOD,
       },
       {
@@ -102,7 +114,8 @@ export class FortuneWheelEngine extends BaseGameEngine<FortuneWheelState> {
         iconType: 'music',
         headline: '安定した運気の吉！',
         message: 'マイペースに進めばバッチリうまくいきます。好きな音楽を聴くとさらに運気アップ！',
-        luckyItem: 'おんぷのチャーム',
+        luckyItem: '赤のボールペン',
+        luckyItemKind: 'ボールペン',
         tone: FortuneOutcomeTone.NORMAL,
       },
       {
@@ -114,7 +127,8 @@ export class FortuneWheelEngine extends BaseGameEngine<FortuneWheelState> {
         iconType: 'sprout',
         headline: 'これからグングン伸びる末吉！',
         message: '今は小さな芽でも、じっくり育てれば大きく開花します。焦らずコツコツがカギ！',
-        luckyItem: 'わかばのリーフ',
+        luckyItem: '観葉植物',
+        luckyItemKind: '観葉植物',
         tone: FortuneOutcomeTone.NORMAL,
       },
       {
@@ -126,7 +140,8 @@ export class FortuneWheelEngine extends BaseGameEngine<FortuneWheelState> {
         iconType: 'refresh',
         headline: 'チャンス到来！もう一度回そう！',
         message: '運命の歯車がもう一度まわる合図！スタートボタンを押して新しい運勢を占ってね。',
-        luckyItem: 'そらいろのサイコロ',
+        luckyItem: 'ミントタブレット',
+        luckyItemKind: 'ミントタブレット',
         tone: FortuneOutcomeTone.RETRY,
       },
       {
@@ -138,7 +153,8 @@ export class FortuneWheelEngine extends BaseGameEngine<FortuneWheelState> {
         iconType: 'star',
         headline: '奇跡レベルの超ラッキー！！',
         message: '星たちがあなたを全力応援中！思わぬビッグチャンスが舞い込む予感です！',
-        luckyItem: 'ながれぼしの杖',
+        luckyItem: 'うさぎのぬいぐるみ',
+        luckyItemKind: 'ぬいぐるみ',
         tone: FortuneOutcomeTone.SUPER,
       },
       {
@@ -150,7 +166,8 @@ export class FortuneWheelEngine extends BaseGameEngine<FortuneWheelState> {
         iconType: 'jester',
         headline: 'ハプニングも楽しむ運命のいたずら！',
         message: '予想外の出来事こそ面白い物語の始まり。笑い飛ばせばラッキーに早変わり！',
-        luckyItem: 'まほうの宝箱',
+        luckyItem: 'チョコレート',
+        luckyItemKind: 'チョコレート',
         tone: FortuneOutcomeTone.TRICK,
       },
     ];
@@ -161,11 +178,24 @@ export class FortuneWheelEngine extends BaseGameEngine<FortuneWheelState> {
   }
 
   /**
+   * 組み合わせ生成エンジンから、重複・種別被りのないラッキーアイテムを1件取得します。
+   */
+  public drawRandomLuckyItem(): GeneratedLuckyItem {
+    return this.luckyItemGenerator.drawNext();
+  }
+
+  /**
    * 8分割均等確率（各12.5%）でランダムに1項目を抽選します。
    */
   public drawRandomSegment(): FortuneSegment {
     const index = Math.floor(Math.random() * FortuneWheelEngine.SEGMENT_COUNT);
-    return this.segments[index] ?? this.segments[0];
+    const baseSegment = this.segments[index] ?? this.segments[0];
+    const drawnItem = this.drawRandomLuckyItem();
+    return {
+      ...baseSegment,
+      luckyItem: drawnItem.label,
+      luckyItemKind: drawnItem.kind,
+    };
   }
 
   /**
@@ -222,6 +252,7 @@ export class FortuneWheelEngine extends BaseGameEngine<FortuneWheelState> {
   }
 
   public reset(): FortuneWheelState {
+    this.luckyItemGenerator.resetSessionHistory();
     this.state = {
       isSpinning: false,
       currentRotation: 0,

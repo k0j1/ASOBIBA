@@ -112,7 +112,11 @@ export const FortuneWheelGame: React.FC<FortuneWheelGameProps> = ({ onGamePlayed
           soundEngine.playWin();
         }
 
-        const nextHistory = storageService.recordFortuneResult(plan.segment.label);
+        const nextHistory = storageService.recordFortuneResult(
+          plan.segment.label,
+          plan.segment.luckyItem,
+          plan.segment.luckyItemKind
+        );
         setHistory(nextHistory);
         onGamePlayed();
       }, plan.durationMs + 60);
