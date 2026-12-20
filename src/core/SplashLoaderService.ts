@@ -26,7 +26,6 @@ export class SplashLoaderService {
       AppConfig.resolvePublicAsset(AppConfig.HERO_ASSETS.background),
       AppConfig.resolvePublicAsset(AppConfig.HERO_ASSETS.boyCharacter),
       AppConfig.resolvePublicAsset(AppConfig.HERO_ASSETS.catCharacter),
-      AppConfig.resolvePublicAsset(AppConfig.FEATURED_ASSETS.wizardCharacter),
     ];
   }
 

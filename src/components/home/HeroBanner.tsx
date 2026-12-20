@@ -4,7 +4,7 @@
  * ASOBIBAタイトルロゴ・バージョン表示・「▶ ゲームを探す」CTAを表示します。
  */
 
-import React, { useState } from 'react';
+import React from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { AppConfig } from '../../core/AppConfig';
 import { PixelPlayTriangleIcon, PixelSparkleIcon } from '../common/PixelArtIcons';
@@ -13,6 +13,7 @@ import {
   PixelCatSprite,
   PixelHeroPanoramaBackground,
 } from '../common/PixelScenes';
+import { ResilientImage } from '../common/ResilientImage';
 import { RetroButton } from '../common/RetroButton';
 import { ShaderBackdrop } from '../motion/ShaderBackdrop';
 
@@ -22,13 +23,6 @@ export interface HeroBannerProps {
 
 export const HeroBanner: React.FC<HeroBannerProps> = ({ onExploreGames }) => {
   const reducedMotion = useReducedMotion();
-  const [bgLoadError, setBgLoadError] = useState<boolean>(false);
-  const [boyLoadError, setBoyLoadError] = useState<boolean>(false);
-  const [catLoadError, setCatLoadError] = useState<boolean>(false);
-
-  const bgSrc = AppConfig.resolvePublicAsset(AppConfig.HERO_ASSETS.background);
-  const boySrc = AppConfig.resolvePublicAsset(AppConfig.HERO_ASSETS.boyCharacter);
-  const catSrc = AppConfig.resolvePublicAsset(AppConfig.HERO_ASSETS.catCharacter);
 
   return (
     <section
@@ -37,20 +31,13 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({ onExploreGames }) => {
     >
       {/* 背景パノラマ画像（読み込み失敗時はドット絵SVGパノラマへフォールバック） */}
       <div className="absolute inset-0">
-        {bgLoadError ? (
-          <PixelHeroPanoramaBackground />
-        ) : (
-          <img
-            src={bgSrc}
-            alt="ASOBIBAのドット絵ミニゲーム広場とゲーム屋台が並ぶ草原の背景"
-            referrerPolicy="no-referrer"
-            onError={() => {
-              console.error('[HeroBanner] 背景画像の読み込みに失敗したためフォールバック描画を使用します:', bgSrc);
-              setBgLoadError(true);
-            }}
-            className="asobiba-hero-bg-img pixel-art w-full h-full block select-none"
-          />
-        )}
+        <ResilientImage
+          relativePath={AppConfig.HERO_ASSETS.background}
+          alt="ASOBIBAのドット絵ミニゲーム広場とゲーム屋台が並ぶ草原の背景"
+          logContext="HeroBanner"
+          className="asobiba-hero-bg-img pixel-art w-full h-full block select-none"
+          fallback={<PixelHeroPanoramaBackground />}
+        />
         {/* WebGL リアルタイム空光彩シェーダー（shaders.paper.design 参考の柔らかな大気レイヤー） */}
         <ShaderBackdrop preset="sky-shimmer" opacity={0.22} className="mix-blend-soft-light" />
       </div>
@@ -101,20 +88,13 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({ onExploreGames }) => {
             transition={{ duration: 0.36, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
             className="flex items-end justify-end pr-[var(--asobiba-space-xxs)] sm:pr-[var(--asobiba-space-sm)]"
           >
-            {boyLoadError ? (
-              <PixelAdventurerBoySprite size={96} className="asobiba-animate-float" />
-            ) : (
-              <img
-                src={boySrc}
-                alt="ゲームコントローラーを掲げるASOBIBAの冒険少年キャラクター"
-                referrerPolicy="no-referrer"
-                onError={() => {
-                  console.error('[HeroBanner] 少年キャラクター画像の読み込みに失敗しました:', boySrc);
-                  setBoyLoadError(true);
-                }}
-                className="asobiba-hero-boy pixel-art asobiba-animate-float select-none"
-              />
-            )}
+            <ResilientImage
+              relativePath={AppConfig.HERO_ASSETS.boyCharacter}
+              alt="ゲームコントローラーを掲げるASOBIBAの冒険少年キャラクター"
+              logContext="HeroBanner"
+              className="asobiba-hero-boy pixel-art asobiba-animate-float select-none"
+              fallback={<PixelAdventurerBoySprite size={96} className="asobiba-animate-float" />}
+            />
           </motion.div>
 
           {/* 中央：ゲームを探すCTAボタン（ロゴ中央直下に固定） */}
@@ -141,20 +121,13 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({ onExploreGames }) => {
             transition={{ duration: 0.36, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
             className="flex items-end justify-start pl-[var(--asobiba-space-xxs)] sm:pl-[var(--asobiba-space-sm)] pb-[var(--asobiba-space-xs)]"
           >
-            {catLoadError ? (
-              <PixelCatSprite size={52} />
-            ) : (
-              <img
-                src={catSrc}
-                alt="ASOBIBAのドット絵の黒猫キャラクター"
-                referrerPolicy="no-referrer"
-                onError={() => {
-                  console.error('[HeroBanner] 猫キャラクター画像の読み込みに失敗しました:', catSrc);
-                  setCatLoadError(true);
-                }}
-                className="asobiba-hero-cat pixel-art select-none"
-              />
-            )}
+            <ResilientImage
+              relativePath={AppConfig.HERO_ASSETS.catCharacter}
+              alt="ASOBIBAのドット絵の黒猫キャラクター"
+              logContext="HeroBanner"
+              className="asobiba-hero-cat pixel-art select-none"
+              fallback={<PixelCatSprite size={52} />}
+            />
           </motion.div>
         </div>
       </div>

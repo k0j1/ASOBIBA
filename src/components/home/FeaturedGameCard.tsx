@@ -3,12 +3,13 @@
  * モックアップの赤いリボン見出し＋青空バナー＋魔法使い＆ルーレット＋ピンクの「今すぐ遊ぶ」ボタンを構成します。
  */
 
-import React, { useState } from 'react';
+import React from 'react';
 import { motion, useReducedMotion } from 'motion/react';
 import { AppConfig } from '../../core/AppConfig';
 import { GameDefinition } from '../../core/GameRegistry';
 import { PixelCrownIcon, PixelPlayTriangleIcon } from '../common/PixelArtIcons';
 import { PixelMiniWheelArt, PixelWitchSprite } from '../common/PixelScenes';
+import { ResilientImage } from '../common/ResilientImage';
 import { RetroButton } from '../common/RetroButton';
 import { SectionRibbon } from '../common/SectionRibbon';
 import { ShaderBackdrop } from '../motion/ShaderBackdrop';
@@ -20,8 +21,6 @@ export interface FeaturedGameCardProps {
 
 export const FeaturedGameCard: React.FC<FeaturedGameCardProps> = ({ game, onPlayGame }) => {
   const reducedMotion = useReducedMotion();
-  const [wizardLoadError, setWizardLoadError] = useState<boolean>(false);
-  const wizardSrc = AppConfig.resolvePublicAsset(AppConfig.FEATURED_ASSETS.wizardCharacter);
 
   return (
     <section aria-label="おすすめゲーム" className="w-full">
@@ -41,23 +40,13 @@ export const FeaturedGameCard: React.FC<FeaturedGameCardProps> = ({ game, onPlay
 
           {/* 左側：魔法使いキャラクター＋8分割ルーレット（image-1.webp準拠の横並び配置） */}
           <div className="relative z-10 flex items-end justify-center gap-[var(--asobiba-space-sm)] sm:gap-[var(--asobiba-space-md)] shrink-0">
-            {wizardLoadError ? (
-              <PixelWitchSprite size={102} className="asobiba-animate-float shrink-0" />
-            ) : (
-              <img
-                src={wizardSrc}
-                alt="ASOBIBAのドット絵の魔法使いキャラクター"
-                referrerPolicy="no-referrer"
-                onError={() => {
-                  console.error(
-                    '[FeaturedGameCard] 魔法使いキャラクター画像の読み込みに失敗したためフォールバック描画を使用します:',
-                    wizardSrc
-                  );
-                  setWizardLoadError(true);
-                }}
-                className="asobiba-featured-wizard pixel-art asobiba-animate-float select-none shrink-0"
-              />
-            )}
+            <ResilientImage
+              relativePath={AppConfig.FEATURED_ASSETS.wizardCharacter}
+              alt="ASOBIBAのドット絵の魔法使いキャラクター"
+              logContext="FeaturedGameCard"
+              className="asobiba-featured-wizard pixel-art asobiba-animate-float select-none shrink-0"
+              fallback={<PixelWitchSprite size={102} className="asobiba-animate-float shrink-0" />}
+            />
             <motion.div
               whileHover={reducedMotion ? undefined : { rotate: 28, scale: 1.04 }}
               transition={{ type: 'spring', stiffness: 260, damping: 18 }}

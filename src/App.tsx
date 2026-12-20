@@ -35,7 +35,6 @@ import { NumberCombineGame } from './components/games/NumberCombineGame';
 import { NumberPuzzleGame } from './components/games/NumberPuzzleGame';
 import { SpotDifferenceGame } from './components/games/SpotDifferenceGame';
 import { CategorySection } from './components/home/CategorySection';
-import { FeaturedGameCard } from './components/home/FeaturedGameCard';
 import { GameCard } from './components/home/GameCard';
 import { HeroBanner } from './components/home/HeroBanner';
 import { NewGamesSection } from './components/home/NewGamesSection';
@@ -342,10 +341,8 @@ export default function App() {
         <HeroBanner onExploreGames={handleExploreGamesFromHero} />
 
         <div className="asobiba-container py-[var(--asobiba-space-xl)] space-y-[var(--asobiba-space-xl)]">
-          {/* 1. おすすめゲーム（フォーチュンホイール） */}
-          <ScrollReveal>
-            <FeaturedGameCard game={featuredGame} onPlayGame={handlePlayGame} />
-          </ScrollReveal>
+          {/* 1. トップ広告スペース（Google AdSense） */}
+          <AdSlot />
 
           {/* 2. ゲームカテゴリー（脳トレ・パズル / 反射・アクション / 運試し・占い） */}
           <ScrollReveal delay={0.04}>

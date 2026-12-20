@@ -40,7 +40,7 @@ export enum PageRoute {
 
 export class AppConfig {
   /** アプリバージョン（修正のたびに3桁目をインクリメントする） */
-  public static readonly VERSION = '1.0.21';
+  public static readonly VERSION = '1.0.23';
   public static readonly SITE_NAME = 'ASOBIBA';
   public static readonly SITE_NAME_JA = 'あそびば。';
   public static readonly CATCHPHRASE = 'ちょっと遊ぼう。ちょっと夢中になろう。';
@@ -66,7 +66,7 @@ export class AppConfig {
 
   /**
    * Vite の BASE_URL を考慮して public 配下のアセットURLを安全に解決します。
-   * ローカル開発環境および GitHub Pages のサブパス公開の双方で正しく動作します。
+   * ローカル開発環境および GitHub Pages・レンタルサーバーのサブパス公開の双方で正しく動作します。
    */
   public static resolvePublicAsset(relativePath: string): string {
     try {
@@ -77,6 +77,30 @@ export class AppConfig {
     } catch (error) {
       console.error('[AppConfig] アセットURLの解決に失敗しました:', error);
       return `/${relativePath.replace(/^\/+/, '')}`;
+    }
+  }
+
+  /**
+   * 同一オリジン環境やサブパス環境での読み込み失敗に備え、
+   * 優先順の候補URLリスト（通常パス・相対パス・再試行用パス）を返します。
+   */
+  public static resolvePublicAssetCandidates(relativePath: string): readonly string[] {
+    try {
+      const normalizedPath = relativePath.replace(/^\/+/, '');
+      const primary = AppConfig.resolvePublicAsset(normalizedPath);
+      const relativeFallback = `./${normalizedPath}`;
+      const rootFallback = `/${normalizedPath}`;
+
+      const unique: string[] = [];
+      for (const candidate of [primary, relativeFallback, rootFallback]) {
+        if (!unique.includes(candidate)) {
+          unique.push(candidate);
+        }
+      }
+      return unique;
+    } catch (error) {
+      console.error('[AppConfig] アセット候補URLの生成に失敗しました:', error);
+      return [`/${relativePath.replace(/^\/+/, '')}`];
     }
   }
 }
