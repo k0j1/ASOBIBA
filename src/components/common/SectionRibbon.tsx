@@ -5,7 +5,7 @@
 
 import React from 'react';
 
-export type RibbonColor = 'red' | 'purple' | 'orange' | 'indigo' | 'gold';
+export type RibbonColor = 'red' | 'purple' | 'orange' | 'indigo' | 'gold' | 'green';
 
 export interface SectionRibbonProps {
   title: string;
@@ -21,6 +21,7 @@ const RIBBON_CLASS_MAP: Record<RibbonColor, string> = {
   orange: 'asobiba-ribbon-orange',
   indigo: 'asobiba-ribbon-indigo',
   gold: 'asobiba-ribbon-gold',
+  green: 'asobiba-ribbon-green',
 };
 
 export const SectionRibbon: React.FC<SectionRibbonProps> = ({

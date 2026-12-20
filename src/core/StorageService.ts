@@ -32,6 +32,13 @@ const DEFAULT_DATA: PersistedUserData = {
     [GameId.MEMORY_TEST]: 5,
     [GameId.SPOT_DIFFERENCE]: 4,
     [GameId.NUMBER_PUZZLE]: 3,
+    [GameId.MINI_SUDOKU]: 0,
+    [GameId.COIN_CATCH]: 0,
+    [GameId.JUST_STOP]: 0,
+    [GameId.JANKEN_KING]: 0,
+    [GameId.LUCKY_SLOT]: 0,
+    [GameId.DAILY_TAROT]: 0,
+    [GameId.COLOR_MEMORY]: 0,
   },
   highScores: {},
   bestMoves: {},
@@ -159,6 +166,24 @@ export class StorageService {
 
   public getHighScore(gameId: GameId): number {
     return this.load().highScores[gameId] ?? 0;
+  }
+
+  /**
+   * ゲーム終了時のプレイ回数加算とハイスコア更新を1つのトランザクションで実行します。
+   */
+  public recordGameScore(gameId: GameId, score: number): { bestScore: number; playCount: number } {
+    let bestScore = Math.max(0, score);
+    let playCount = 0;
+    this.runTransaction((draft) => {
+      const currentCount = draft.playCounts[gameId] ?? 0;
+      playCount = currentCount + 1;
+      draft.playCounts[gameId] = playCount;
+
+      const prevBest = draft.highScores[gameId] ?? 0;
+      bestScore = Math.max(prevBest, Math.max(0, score));
+      draft.highScores[gameId] = bestScore;
+    });
+    return { bestScore, playCount };
   }
 
   public recordBestMoves(gameId: string, moves: number): number {

@@ -225,6 +225,23 @@
   box-shadow: var(--asobiba-shadow-card-hover);
 }
 
+.asobiba-category-action {
+  background: linear-gradient(
+    135deg,
+    var(--asobiba-cat-action-start) 0%,
+    var(--asobiba-cat-action-end) 100%
+  );
+  border: 3px solid var(--asobiba-cat-action-border);
+  border-radius: var(--asobiba-radius-lg);
+  box-shadow: var(--asobiba-shadow-card);
+  transition: transform var(--asobiba-transition-fast), box-shadow var(--asobiba-transition-fast);
+}
+
+.asobiba-category-action:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--asobiba-shadow-card-hover);
+}
+
 .asobiba-category-luck {
   background: linear-gradient(
     135deg,
@@ -276,6 +293,12 @@
 .asobiba-ribbon-gold {
   background: linear-gradient(180deg, var(--asobiba-ribbon-gold-top) 0%, var(--asobiba-ribbon-gold-bottom) 100%);
   border: 2px solid var(--asobiba-ribbon-gold-border);
+  box-shadow: var(--asobiba-shadow-ribbon);
+}
+
+.asobiba-ribbon-green {
+  background: linear-gradient(180deg, var(--asobiba-ribbon-green-top) 0%, var(--asobiba-ribbon-green-bottom) 100%);
+  border: 2px solid var(--asobiba-ribbon-green-border);
   box-shadow: var(--asobiba-shadow-ribbon);
 }
 
@@ -473,16 +496,173 @@
   animation: asobiba-splash-enter 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
+/* タロット占い 神秘的紫×金ステージ & 3Dカードフリップ */
+.asobiba-tarot-stage {
+  background: radial-gradient(
+    circle at 50% 18%,
+    var(--asobiba-tarot-bg-mid) 0%,
+    var(--asobiba-tarot-bg-deep) 78%
+  );
+  border: 3px solid var(--asobiba-tarot-gold);
+  border-radius: var(--asobiba-radius-lg);
+  color: var(--asobiba-tarot-text);
+  box-shadow: var(--asobiba-shadow-featured);
+}
+
+.asobiba-tarot-panel {
+  background-color: var(--asobiba-tarot-surface);
+  border: 2px solid var(--asobiba-tarot-gold);
+  border-radius: var(--asobiba-radius-md);
+}
+
+.asobiba-tarot-flip-scene {
+  perspective: 1000px;
+}
+
+.asobiba-tarot-flip-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transition: transform 680ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.asobiba-tarot-flip-inner.is-flipped {
+  transform: rotateY(180deg);
+}
+
+.asobiba-tarot-face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  border-radius: var(--asobiba-radius-md);
+}
+
+.asobiba-tarot-face-front {
+  transform: rotateY(180deg);
+}
+
+@keyframes asobiba-tarot-aura {
+  0%, 100% {
+    box-shadow: 0 0 12px rgba(245, 196, 81, 0.45), 0 0 24px rgba(150, 99, 242, 0.35);
+  }
+  50% {
+    box-shadow: 0 0 24px rgba(245, 196, 81, 0.85), 0 0 42px rgba(150, 99, 242, 0.65);
+  }
+}
+
+.asobiba-tarot-glow {
+  animation: asobiba-tarot-aura 2.2s ease-in-out infinite;
+}
+
+@keyframes asobiba-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-6px); }
+  40% { transform: translateX(6px); }
+  60% { transform: translateX(-4px); }
+  80% { transform: translateX(4px); }
+}
+
+.asobiba-animate-shake {
+  animation: asobiba-shake 280ms ease-in-out;
+}
+
+/* ホバー・マイクロインタラクション（hover.dev / bencho.dev / originkit.dev 参考） */
+.asobiba-btn-sheen {
+  position: relative;
+  overflow: hidden;
+}
+
+.asobiba-btn-sheen::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    var(--asobiba-sheen-light) 50%,
+    transparent 80%
+  );
+  transform: translateX(-140%);
+  transition: transform 520ms cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+
+.asobiba-btn-sheen:hover:not(:disabled)::after {
+  transform: translateX(140%);
+}
+
+.asobiba-spotlight-card {
+  position: relative;
+  overflow: hidden;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.asobiba-spotlight-glow {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity var(--asobiba-transition-fast);
+  background: radial-gradient(
+    240px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    var(--asobiba-spotlight-warm),
+    transparent 70%
+  );
+}
+
+.asobiba-spotlight-card:hover .asobiba-spotlight-glow {
+  opacity: 1;
+}
+
+/* マジックステータスオーブ（orbui.dev のライブ状態ビジュアルをファンタジー調に昇華） */
+@keyframes asobiba-orb-pulse {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.72;
+  }
+  50% {
+    transform: scale(1.28);
+    opacity: 0.18;
+  }
+}
+
+@keyframes asobiba-orb-spin {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+.asobiba-orb-ring {
+  animation: asobiba-orb-pulse 2s cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+
+.asobiba-orb-orbit {
+  animation: asobiba-orb-spin 6s linear infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .asobiba-animate-float,
   .asobiba-animate-pop,
   .asobiba-tile-spawn,
   .asobiba-tile-merge,
-  .asobiba-splash-logo {
+  .asobiba-splash-logo,
+  .asobiba-tarot-glow,
+  .asobiba-animate-shake,
+  .asobiba-orb-ring,
+  .asobiba-orb-orbit {
     animation: none;
   }
   .asobiba-combine-tile-pos,
-  .asobiba-splash-overlay {
+  .asobiba-splash-overlay,
+  .asobiba-tarot-flip-inner,
+  .asobiba-btn-sheen::after,
+  .asobiba-spotlight-glow {
     transition: none;
   }
   html {

@@ -70,7 +70,7 @@ export class GameRegistry {
         ],
         estimatedTime: '30秒〜1分',
         isFeatured: true,
-        isNew: true,
+        isNew: false,
         releaseOrder: 1,
       }),
       new GameDefinition({
@@ -88,7 +88,7 @@ export class GameRegistry {
         ],
         estimatedTime: '2〜5分',
         isFeatured: false,
-        isNew: true,
+        isNew: false,
         releaseOrder: 2,
       }),
       new GameDefinition({
@@ -106,7 +106,7 @@ export class GameRegistry {
         ],
         estimatedTime: '1〜3分',
         isFeatured: false,
-        isNew: true,
+        isNew: false,
         releaseOrder: 3,
       }),
       new GameDefinition({
@@ -163,6 +163,132 @@ export class GameRegistry {
         isNew: false,
         releaseOrder: 6,
       }),
+      new GameDefinition({
+        id: GameId.MINI_SUDOKU,
+        title: 'ミニ数独',
+        subtitle: 'MINI SUDOKU',
+        category: GameCategoryId.BRAIN_PUZZLE,
+        categoryLabel: '脳トレ・パズル',
+        description: '4×4・6×6の小さな数独に挑戦しよう！行・列・ブロックで数字が被らないように埋めて盤面を完成！',
+        shortDescription: '4×4・6×6の小さな数独に挑戦しよう！',
+        controlsGuide: [
+          '4×4または6×6の盤面と、初級・中級・上級の難易度を選んでスタートします。',
+          '空いているマスをタップして、下の数字ボタンまたはキーボードで数字を入力します。',
+          '各行・各列・各ブロックで数字が重複しないようにすべて埋めるとクリア！ヒント機能やミス表示も活用できます。',
+        ],
+        estimatedTime: '1〜4分',
+        isFeatured: false,
+        isNew: true,
+        releaseOrder: 7,
+      }),
+      new GameDefinition({
+        id: GameId.COIN_CATCH,
+        title: 'コインキャッチ',
+        subtitle: 'COIN CATCH',
+        category: GameCategoryId.ACTION_REFLEX,
+        categoryLabel: '反射神経・アクション',
+        description: '落ちてくるコインを集め、爆弾を避けよう！制限時間60秒でハイスコアを目指すアクションゲーム！',
+        shortDescription: '落ちてくるコインを集め、爆弾を避けよう！',
+        controlsGuide: [
+          'PCは左右矢印キー（またはA/Dキー）、スマホは画面のスライド・タッチでキャラクターを左右に移動します。',
+          '通常コインで+10点、大きなコインで+30点！ドクロ爆弾に触れるとライフが1つ減ります（初期ライフ3）。',
+          '時間が経つほど落下スピードがアップ！60秒終了時またはライフ0で結果発表となります。',
+        ],
+        estimatedTime: '1分',
+        isFeatured: false,
+        isNew: true,
+        releaseOrder: 8,
+      }),
+      new GameDefinition({
+        id: GameId.JUST_STOP,
+        title: 'ジャストストップ',
+        subtitle: 'JUST STOP',
+        category: GameCategoryId.ACTION_REFLEX,
+        categoryLabel: '反射神経・タイミング',
+        description: '動くゲージを狙った位置でピタッと止めよう！全5回のチャレンジでPERFECT 100点を目指せ！',
+        shortDescription: '動くゲージを狙った位置でピタッと止めよう！',
+        controlsGuide: [
+          '横長のゲージ上を左右に動くマーカーを、クリック・タップ・スペースキーでタイミングよく停止させます。',
+          '中央に近いほど高得点！PERFECT（100点）・GREAT（70点）・GOOD（40点）・MISS（0点）で判定されます。',
+          '全5回の挑戦ではスピード段階が変化！5回合計のハイスコア更新を狙いましょう。',
+        ],
+        estimatedTime: '30秒〜1分',
+        isFeatured: false,
+        isNew: true,
+        releaseOrder: 9,
+      }),
+      new GameDefinition({
+        id: GameId.JANKEN_KING,
+        title: 'じゃんけん王',
+        subtitle: 'JANKEN KING',
+        category: GameCategoryId.LUCK,
+        categoryLabel: '運試しゲーム',
+        description: 'コンピューターとじゃんけん！何連勝できるか挑戦！連勝記録を伸ばしてじゃんけん王を目指そう！',
+        shortDescription: 'コンピューターとじゃんけん！何連勝できるか挑戦！',
+        controlsGuide: [
+          'グー・チョキ・パーの3つのボタンから好きな手を選んで勝負します。',
+          '勝つと連勝数が+1！あいこの場合は連勝数をキープしたまま再挑戦できます。',
+          '負けると連勝チャレンジ終了。最高連勝記録は端末に自動保存されます！',
+        ],
+        estimatedTime: '30秒〜2分',
+        isFeatured: false,
+        isNew: true,
+        releaseOrder: 10,
+      }),
+      new GameDefinition({
+        id: GameId.LUCKY_SLOT,
+        title: 'ラッキースロット',
+        subtitle: 'LUCKY SLOT',
+        category: GameCategoryId.LUCK,
+        categoryLabel: '運試しゲーム',
+        description: 'スロットを回してそろえば大当たり！全10回のスピンで星・コイン・チェリーを揃えて高得点を目指そう！',
+        shortDescription: 'スロットを回してそろえば大当たり！',
+        controlsGuide: [
+          '「スロットを回す」ボタンを押すと3つのリールが回転し、左から順番に停止します。',
+          '星×3で大当たり（100pt）、コイン×3で当たり（70pt）、チェリー×3で小当たり（50pt）、同じ絵柄2つでちょい当たり（20pt）！',
+          '1プレイ10回挑戦！合計ポイントと当たり回数でハイスコアを狙いましょう（換金機能のない純粋なポイントゲームです）。',
+        ],
+        estimatedTime: '1〜2分',
+        isFeatured: false,
+        isNew: true,
+        releaseOrder: 11,
+      }),
+      new GameDefinition({
+        id: GameId.DAILY_TAROT,
+        title: '今日のタロット占い',
+        subtitle: 'DAILY TAROT',
+        category: GameCategoryId.LUCK,
+        categoryLabel: '占い・運試し',
+        description: 'タロットカードを1枚引いて今日の運勢を占おう！大アルカナ22枚×正位置・逆位置の全44通りの本格鑑定！',
+        shortDescription: 'タロットカードを1枚引いて今日の運勢を占おう！',
+        controlsGuide: [
+          '伏せられた神秘のタロットカードの中から、直感で気になる1枚をタップまたはクリックします。',
+          '魔法の光の演出とともにカードがめくれ、大アルカナ22枚（正位置・逆位置の全44通り）から今日の運勢を表示します。',
+          '総合運・恋愛運・仕事勉強運・金運・ラッキーアイテム・今日のアドバイスまで詳しくチェックできます。',
+        ],
+        estimatedTime: '1分',
+        isFeatured: false,
+        isNew: true,
+        releaseOrder: 12,
+      }),
+      new GameDefinition({
+        id: GameId.COLOR_MEMORY,
+        title: 'カラー記憶ゲーム',
+        subtitle: 'COLOR MEMORY',
+        category: GameCategoryId.BRAIN_PUZZLE,
+        categoryLabel: '脳トレ・記憶力',
+        description: '光る色の順番を覚えて同じ順番でタップしよう！ステージが進むごとにスピードと手順がレベルアップ！',
+        shortDescription: '光る色の順番を覚えて同じ順番でタップしよう！',
+        controlsGuide: [
+          '赤・青・緑・黄色の4つのパネルが光る順番をしっかり観察して覚えます。',
+          '光る演出が終わったら、同じ順番でパネルをタップ（またはキーボードの1〜4）して再現します。',
+          'クリアするたびに色が1つずつ増え、テンポもスピードアップ！到達ステージの自己ベストを目指しましょう。',
+        ],
+        estimatedTime: '1〜3分',
+        isFeatured: false,
+        isNew: true,
+        releaseOrder: 13,
+      }),
     ];
   }
 
@@ -183,7 +309,7 @@ export class GameRegistry {
   }
 
   public getNewReleases(): readonly GameDefinition[] {
-    return this.games.filter((game) => game.isNew).slice(0, 3);
+    return this.games.filter((game) => game.isNew);
   }
 
   public getPopularRanking(playCounts: Record<string, number>): readonly GameDefinition[] {

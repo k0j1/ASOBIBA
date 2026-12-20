@@ -8,6 +8,7 @@ import { GameDefinition } from '../../core/GameRegistry';
 import { PixelPlayTriangleIcon } from '../common/PixelArtIcons';
 import { GameThumbnailArt } from '../common/PixelScenes';
 import { RetroButton } from '../common/RetroButton';
+import { SpotlightTiltCard } from '../motion/SpotlightTiltCard';
 
 export interface GameCardProps {
   game: GameDefinition;
@@ -16,17 +17,21 @@ export interface GameCardProps {
 
 export const GameCard: React.FC<GameCardProps> = ({ game, onPlay }) => {
   return (
-    <article className="asobiba-card asobiba-card-interactive p-[var(--asobiba-space-sm)] sm:p-[var(--asobiba-space-md)] flex items-center gap-[var(--asobiba-space-sm)]">
+    <SpotlightTiltCard
+      as="article"
+      maxTiltDeg={3.2}
+      className="asobiba-card asobiba-card-interactive p-[var(--asobiba-space-sm)] sm:p-[var(--asobiba-space-md)] flex items-center gap-[var(--asobiba-space-sm)]"
+    >
       <button
         type="button"
         onClick={() => onPlay(game)}
-        className="shrink-0 cursor-pointer"
+        className="relative z-10 shrink-0 cursor-pointer"
         aria-label={`${game.title}を遊ぶ`}
       >
         <GameThumbnailArt gameId={game.id} size={86} />
       </button>
 
-      <div className="flex-1 min-w-0 flex flex-col justify-between gap-[var(--asobiba-space-xs)]">
+      <div className="relative z-10 flex-1 min-w-0 flex flex-col justify-between gap-[var(--asobiba-space-xs)]">
         <div>
           <h3 className="font-black text-[length:var(--asobiba-text-base)] sm:text-[length:var(--asobiba-text-md)] text-[var(--asobiba-text-primary)] leading-snug truncate">
             {game.title}
@@ -48,6 +53,6 @@ export const GameCard: React.FC<GameCardProps> = ({ game, onPlay }) => {
           </RetroButton>
         </div>
       </div>
-    </article>
+    </SpotlightTiltCard>
   );
 };

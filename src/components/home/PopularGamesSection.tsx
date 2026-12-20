@@ -8,6 +8,7 @@ import { GameDefinition } from '../../core/GameRegistry';
 import { PixelCrownIcon, PixelRankCrownIcon } from '../common/PixelArtIcons';
 import { GameThumbnailArt } from '../common/PixelScenes';
 import { SectionRibbon } from '../common/SectionRibbon';
+import { SpotlightTiltCard } from '../motion/SpotlightTiltCard';
 
 export interface PopularGamesSectionProps {
   games: readonly GameDefinition[];
@@ -28,15 +29,20 @@ export const PopularGamesSection: React.FC<PopularGamesSectionProps> = ({ games,
         {games.slice(0, 3).map((game, index) => {
           const rank = (index + 1) as 1 | 2 | 3;
           return (
-            <button
+            <SpotlightTiltCard
               key={game.id}
-              type="button"
+              as="button"
+              maxTiltDeg={3}
               onClick={() => onPlay(game)}
-              className="asobiba-card asobiba-card-interactive p-[var(--asobiba-space-sm)] flex items-center gap-[var(--asobiba-space-xs)] text-left cursor-pointer"
+              className="asobiba-card asobiba-card-interactive p-[var(--asobiba-space-sm)] flex items-center gap-[var(--asobiba-space-xs)] text-left cursor-pointer w-full"
             >
-              <PixelRankCrownIcon rank={rank} size={36} />
-              <GameThumbnailArt gameId={game.id} size={54} />
-              <div className="min-w-0 flex-1">
+              <div className="relative z-10 shrink-0">
+                <PixelRankCrownIcon rank={rank} size={36} />
+              </div>
+              <div className="relative z-10 shrink-0">
+                <GameThumbnailArt gameId={game.id} size={54} />
+              </div>
+              <div className="relative z-10 min-w-0 flex-1">
                 <h3 className="font-black text-[length:var(--asobiba-text-sm)] sm:text-[length:var(--asobiba-text-base)] text-[var(--asobiba-text-primary)] truncate">
                   {game.title}
                 </h3>
@@ -44,7 +50,7 @@ export const PopularGamesSection: React.FC<PopularGamesSectionProps> = ({ games,
                   {game.shortDescription}
                 </p>
               </div>
-            </button>
+            </SpotlightTiltCard>
           );
         })}
       </div>

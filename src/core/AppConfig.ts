@@ -5,6 +5,7 @@
 
 export enum GameCategoryId {
   BRAIN_PUZZLE = 'brain-puzzle',
+  ACTION_REFLEX = 'action-reflex',
   LUCK = 'luck',
 }
 
@@ -15,12 +16,20 @@ export enum GameId {
   SPOT_DIFFERENCE = 'spot-the-difference',
   NUMBER_PUZZLE = 'number-puzzle',
   DICE_CHALLENGE = 'dice-challenge',
+  MINI_SUDOKU = 'mini-sudoku',
+  COIN_CATCH = 'coin-catch',
+  JUST_STOP = 'just-stop',
+  JANKEN_KING = 'janken-king',
+  LUCKY_SLOT = 'lucky-slot',
+  DAILY_TAROT = 'daily-tarot',
+  COLOR_MEMORY = 'color-memory',
 }
 
 export enum PageRoute {
   HOME = 'home',
   GAMES = 'games',
   BRAIN_PUZZLE = 'brain-puzzle',
+  ACTION_REFLEX = 'action-reflex',
   LUCK = 'luck',
   GAME_DETAIL = 'game-detail',
   ABOUT = 'about',
@@ -31,7 +40,7 @@ export enum PageRoute {
 
 export class AppConfig {
   /** アプリバージョン（修正のたびに3桁目をインクリメントする） */
-  public static readonly VERSION = '1.0.16';
+  public static readonly VERSION = '1.0.21';
   public static readonly SITE_NAME = 'ASOBIBA';
   public static readonly SITE_NAME_JA = 'あそびば。';
   public static readonly CATCHPHRASE = 'ちょっと遊ぼう。ちょっと夢中になろう。';

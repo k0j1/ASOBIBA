@@ -5,6 +5,7 @@
  */
 
 import React, { useState } from 'react';
+import { motion, useReducedMotion } from 'motion/react';
 import { AppConfig } from '../../core/AppConfig';
 import { PixelPlayTriangleIcon, PixelSparkleIcon } from '../common/PixelArtIcons';
 import {
@@ -13,12 +14,14 @@ import {
   PixelHeroPanoramaBackground,
 } from '../common/PixelScenes';
 import { RetroButton } from '../common/RetroButton';
+import { ShaderBackdrop } from '../motion/ShaderBackdrop';
 
 export interface HeroBannerProps {
   onExploreGames: () => void;
 }
 
 export const HeroBanner: React.FC<HeroBannerProps> = ({ onExploreGames }) => {
+  const reducedMotion = useReducedMotion();
   const [bgLoadError, setBgLoadError] = useState<boolean>(false);
   const [boyLoadError, setBoyLoadError] = useState<boolean>(false);
   const [catLoadError, setCatLoadError] = useState<boolean>(false);
@@ -48,6 +51,8 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({ onExploreGames }) => {
             className="asobiba-hero-bg-img pixel-art w-full h-full block select-none"
           />
         )}
+        {/* WebGL リアルタイム空光彩シェーダー（shaders.paper.design 参考の柔らかな大気レイヤー） */}
+        <ShaderBackdrop preset="sky-shimmer" opacity={0.22} className="mix-blend-soft-light" />
       </div>
 
       {/* 前景コンテンツ */}
@@ -60,7 +65,12 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({ onExploreGames }) => {
         </div>
 
         {/* 中央ロゴプレート＆キャッチコピー */}
-        <div className="relative inline-flex flex-col items-center">
+        <motion.div
+          initial={reducedMotion ? false : { opacity: 0, y: 12, scale: 0.96 }}
+          animate={{ opacity: 1, y: 0, scale: 1 }}
+          transition={{ type: 'spring', stiffness: 320, damping: 24 }}
+          className="relative inline-flex flex-col items-center"
+        >
           <div className="flex items-center gap-[var(--asobiba-space-xs)]">
             <PixelSparkleIcon size={24} className="asobiba-animate-float" />
             <div className="px-[var(--asobiba-space-xl)] py-[var(--asobiba-space-sm)] rounded-[var(--asobiba-radius-xl)] bg-[var(--asobiba-header-bottom)] border-4 border-[var(--asobiba-footer-grass-dark)] shadow-[var(--asobiba-shadow-featured)]">
@@ -80,12 +90,17 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({ onExploreGames }) => {
               {AppConfig.HERO_SUBTITLE}
             </p>
           </div>
-        </div>
+        </motion.div>
 
         {/* 下部：冒険少年（左）・メインCTAボタン（中央）・黒猫（右）を ASOBIBA.png の配置で整列 */}
         <div className="mt-[var(--asobiba-space-sm)] md:mt-[var(--asobiba-space-md)] w-full grid grid-cols-[1fr_auto_1fr] items-end gap-[var(--asobiba-space-xs)] sm:gap-[var(--asobiba-space-md)]">
           {/* 左側：コントローラーを持つ冒険少年 */}
-          <div className="flex items-end justify-end pr-[var(--asobiba-space-xxs)] sm:pr-[var(--asobiba-space-sm)]">
+          <motion.div
+            initial={reducedMotion ? false : { opacity: 0, x: -16 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.36, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
+            className="flex items-end justify-end pr-[var(--asobiba-space-xxs)] sm:pr-[var(--asobiba-space-sm)]"
+          >
             {boyLoadError ? (
               <PixelAdventurerBoySprite size={96} className="asobiba-animate-float" />
             ) : (
@@ -100,10 +115,15 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({ onExploreGames }) => {
                 className="asobiba-hero-boy pixel-art asobiba-animate-float select-none"
               />
             )}
-          </div>
+          </motion.div>
 
           {/* 中央：ゲームを探すCTAボタン（ロゴ中央直下に固定） */}
-          <div className="pb-[var(--asobiba-space-sm)] sm:pb-[var(--asobiba-space-md)] shrink-0">
+          <motion.div
+            initial={reducedMotion ? false : { opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.32, delay: 0.12, ease: [0.16, 1, 0.3, 1] }}
+            className="pb-[var(--asobiba-space-sm)] sm:pb-[var(--asobiba-space-md)] shrink-0"
+          >
             <RetroButton
               variant="pink"
               size="lg"
@@ -112,10 +132,15 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({ onExploreGames }) => {
             >
               ゲームを探す
             </RetroButton>
-          </div>
+          </motion.div>
 
           {/* 右側：かわいい黒猫キャラクター */}
-          <div className="flex items-end justify-start pl-[var(--asobiba-space-xxs)] sm:pl-[var(--asobiba-space-sm)] pb-[var(--asobiba-space-xs)]">
+          <motion.div
+            initial={reducedMotion ? false : { opacity: 0, x: 16 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: 0.36, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
+            className="flex items-end justify-start pl-[var(--asobiba-space-xxs)] sm:pl-[var(--asobiba-space-sm)] pb-[var(--asobiba-space-xs)]"
+          >
             {catLoadError ? (
               <PixelCatSprite size={52} />
             ) : (
@@ -130,7 +155,7 @@ export const HeroBanner: React.FC<HeroBannerProps> = ({ onExploreGames }) => {
                 className="asobiba-hero-cat pixel-art select-none"
               />
             )}
-          </div>
+          </motion.div>
         </div>
       </div>
     </section>

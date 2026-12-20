@@ -1,9 +1,11 @@
 /**
  * 共通3Dレトロボタンコンポーネント
- * 色・角丸・シャドウはグローバルテーマのクラス（asobiba-btn-*）のみを使用します。
+ * 色・角丸・シャドウはグローバルテーマのクラス（asobiba-btn-*）のみを使用し、
+ * bencho.dev / originkit.dev 参考の心地よいスプリング押し心地と光沢スウィープ演出を備えます。
  */
 
 import React from 'react';
+import { motion, useReducedMotion } from 'motion/react';
 
 export type RetroButtonVariant = 'pink' | 'orange' | 'blue' | 'cream';
 export type RetroButtonSize = 'sm' | 'md' | 'lg';
@@ -38,19 +40,39 @@ export const RetroButton: React.FC<RetroButtonProps> = ({
   className = '',
   children,
   type = 'button',
+  disabled,
+  onClick,
   ...rest
 }) => {
+  const reducedMotion = useReducedMotion();
+  const baseClass = `asobiba-btn asobiba-btn-sheen ${VARIANT_CLASSES[variant]} ${SIZE_CLASSES[size]} ${
+    fullWidth ? 'w-full' : ''
+  } ${className}`;
+
+  if (reducedMotion) {
+    return (
+      <button type={type} disabled={disabled} onClick={onClick} className={baseClass} {...rest}>
+        {iconLeft && <span className="inline-flex items-center shrink-0">{iconLeft}</span>}
+        <span>{children}</span>
+        {iconRight && <span className="inline-flex items-center shrink-0">{iconRight}</span>}
+      </button>
+    );
+  }
+
   return (
-    <button
+    <motion.button
       type={type}
-      className={`asobiba-btn ${VARIANT_CLASSES[variant]} ${SIZE_CLASSES[size]} ${
-        fullWidth ? 'w-full' : ''
-      } ${className}`}
-      {...rest}
+      disabled={disabled}
+      onClick={onClick}
+      whileHover={disabled ? undefined : { y: -2, scale: 1.02 }}
+      whileTap={disabled ? undefined : { y: 2, scale: 0.97 }}
+      transition={{ type: 'spring', stiffness: 460, damping: 24 }}
+      className={baseClass}
+      {...(rest as Record<string, unknown>)}
     >
       {iconLeft && <span className="inline-flex items-center shrink-0">{iconLeft}</span>}
       <span>{children}</span>
       {iconRight && <span className="inline-flex items-center shrink-0">{iconRight}</span>}
-    </button>
+    </motion.button>
   );
 };

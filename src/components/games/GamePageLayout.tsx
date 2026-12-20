@@ -4,6 +4,7 @@
  */
 
 import React from 'react';
+import { motion, useReducedMotion } from 'motion/react';
 import { GameDefinition } from '../../core/GameRegistry';
 import { AdSlot } from '../common/AdSlot';
 import { PixelGamepadIcon, PixelVolumeIcon } from '../common/PixelArtIcons';
@@ -30,6 +31,8 @@ export const GamePageLayout: React.FC<GamePageLayoutProps> = ({
   onSelectGame,
   children,
 }) => {
+  const reducedMotion = useReducedMotion();
+
   return (
     <div className="asobiba-container py-[var(--asobiba-space-lg)] space-y-[var(--asobiba-space-xl)]">
       {/* 上部バー：戻るボタン＆効果音トグル */}
@@ -55,7 +58,12 @@ export const GamePageLayout: React.FC<GamePageLayoutProps> = ({
       </div>
 
       {/* ゲームタイトルヘッダー */}
-      <div className="text-center space-y-[var(--asobiba-space-xxs)]">
+      <motion.div
+        initial={reducedMotion ? false : { opacity: 0, y: 10 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+        className="text-center space-y-[var(--asobiba-space-xxs)]"
+      >
         <p className="font-pixel text-[length:var(--asobiba-text-xs)] font-bold tracking-widest text-[var(--asobiba-card-border-strong)]">
           {game.subtitle}
         </p>
@@ -65,10 +73,17 @@ export const GamePageLayout: React.FC<GamePageLayoutProps> = ({
         <p className="text-[length:var(--asobiba-text-sm)] sm:text-[length:var(--asobiba-text-base)] font-bold text-[var(--asobiba-text-secondary)] max-w-2xl mx-auto">
           {game.description}
         </p>
-      </div>
+      </motion.div>
 
       {/* ゲーム本体ステージ */}
-      <section aria-label={`${game.title} ゲーム画面`}>{children}</section>
+      <motion.section
+        initial={reducedMotion ? false : { opacity: 0, scale: 0.985 }}
+        animate={{ opacity: 1, scale: 1 }}
+        transition={{ duration: 0.26, delay: 0.04, ease: [0.16, 1, 0.3, 1] }}
+        aria-label={`${game.title} ゲーム画面`}
+      >
+        {children}
+      </motion.section>
 
       {/* 操作方法・遊び方 */}
       <section aria-label="操作方法" className="asobiba-card p-[var(--asobiba-space-md)] sm:p-[var(--asobiba-space-lg)] space-y-[var(--asobiba-space-sm)]">

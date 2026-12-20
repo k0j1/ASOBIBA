@@ -142,6 +142,55 @@ export class SoundEngine {
     this.playTone(320, 0.14, 'sawtooth', 0.055, 0, 210);
     this.playTone(210, 0.22, 'sawtooth', 0.055, 0.13, 150);
   }
+
+  public playMatch(): void {
+    this.playTone(587.33, 0.09, 'triangle', 0.075, 0);
+    this.playTone(880.0, 0.14, 'triangle', 0.075, 0.08);
+  }
+
+  public playError(): void {
+    this.playMiss();
+  }
+
+  public playCoin(isBig: boolean = false): void {
+    if (isBig) {
+      this.playTone(880, 0.08, 'square', 0.06, 0, 1174.66);
+      this.playTone(1174.66, 0.14, 'square', 0.065, 0.07, 1567.98);
+    } else {
+      this.playTone(987.77, 0.06, 'square', 0.055, 0);
+      this.playTone(1318.51, 0.1, 'square', 0.055, 0.055);
+    }
+  }
+
+  public playBomb(): void {
+    this.playTone(180, 0.18, 'sawtooth', 0.08, 0, 65);
+    this.playTone(110, 0.24, 'square', 0.07, 0.08, 45);
+  }
+
+  public playReelStop(): void {
+    this.playTone(460, 0.06, 'triangle', 0.085, 0, 290);
+  }
+
+  public playPerfect(): void {
+    const notes = [659.25, 880, 1174.66, 1567.98];
+    notes.forEach((n, idx) => {
+      this.playTone(n, 0.14, 'triangle', 0.075, idx * 0.055);
+    });
+  }
+
+  public playTarotMagic(): void {
+    const notes = [392.0, 493.88, 587.33, 783.99, 987.77];
+    notes.forEach((n, idx) => {
+      this.playTone(n, 0.24, 'sine', 0.065, idx * 0.075);
+    });
+  }
+
+  public playColorNote(padIndex: number): void {
+    // 4色パッド（赤・青・緑・黄）ごとの識別しやすい音階
+    const notes = [329.63, 440.0, 554.37, 659.25];
+    const freq = notes[padIndex % notes.length] ?? 440.0;
+    this.playTone(freq, 0.22, 'triangle', 0.085, 0);
+  }
 }
 
 export const soundEngine = new SoundEngine();

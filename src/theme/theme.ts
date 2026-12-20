@@ -73,16 +73,65 @@ export interface ThemeTokens {
     readonly ribbonGoldTop: string;
     readonly ribbonGoldBottom: string;
     readonly ribbonGoldBorder: string;
+    readonly ribbonGreenTop: string;
+    readonly ribbonGreenBottom: string;
+    readonly ribbonGreenBorder: string;
 
     // カテゴリーカード
     readonly categoryBrainBgStart: string;
     readonly categoryBrainBgEnd: string;
     readonly categoryBrainBorder: string;
     readonly categoryBrainTitle: string;
+    readonly categoryActionBgStart: string;
+    readonly categoryActionBgEnd: string;
+    readonly categoryActionBorder: string;
+    readonly categoryActionTitle: string;
     readonly categoryLuckBgStart: string;
     readonly categoryLuckBgEnd: string;
     readonly categoryLuckBorder: string;
     readonly categoryLuckTitle: string;
+
+    // 新規ゲーム専用テーマトークン（タロット・カラー記憶・ジャストストップ）
+    readonly tarotBgDeep: string;
+    readonly tarotBgMid: string;
+    readonly tarotSurface: string;
+    readonly tarotGold: string;
+    readonly tarotGoldSoft: string;
+    readonly tarotText: string;
+    readonly tarotTextMuted: string;
+    readonly simonRed: string;
+    readonly simonRedGlow: string;
+    readonly simonBlue: string;
+    readonly simonBlueGlow: string;
+    readonly simonGreen: string;
+    readonly simonGreenGlow: string;
+    readonly simonYellow: string;
+    readonly simonYellowGlow: string;
+    readonly gaugePerfect: string;
+    readonly gaugeGreat: string;
+    readonly gaugeGood: string;
+    readonly gaugeMiss: string;
+
+    // シェーダー・スポットライト・マジックオーブ・チャートグラフィック
+    readonly spotlightWarm: string;
+    readonly sheenLight: string;
+    readonly orbCoreIdle: string;
+    readonly orbCoreActive: string;
+    readonly orbCoreVictory: string;
+    readonly orbCoreDanger: string;
+    readonly chartBarPrimary: string;
+    readonly chartBarSecondary: string;
+    readonly chartBarTertiary: string;
+    readonly chartGridLine: string;
+    readonly shaderSkyA: string;
+    readonly shaderSkyB: string;
+    readonly shaderSkyC: string;
+    readonly shaderTarotA: string;
+    readonly shaderTarotB: string;
+    readonly shaderTarotC: string;
+    readonly shaderArcadeA: string;
+    readonly shaderArcadeB: string;
+    readonly shaderArcadeC: string;
 
     // おすすめバナー & ヒーロー
     readonly featuredSkyTop: string;
@@ -278,15 +327,62 @@ export const ASOBIBA_THEME: ThemeTokens = {
     ribbonGoldTop: '#FFBD2E',
     ribbonGoldBottom: '#E58A0B',
     ribbonGoldBorder: '#8A4E04',
+    ribbonGreenTop: '#4ADE80',
+    ribbonGreenBottom: '#16A34A',
+    ribbonGreenBorder: '#14532D',
 
     categoryBrainBgStart: '#E8D5FF',
     categoryBrainBgEnd: '#F7F0FF',
     categoryBrainBorder: '#8F5CE8',
     categoryBrainTitle: '#2D1C66',
+    categoryActionBgStart: '#D1FAE5',
+    categoryActionBgEnd: '#ECFDF5',
+    categoryActionBorder: '#16A34A',
+    categoryActionTitle: '#14532D',
     categoryLuckBgStart: '#FFEB99',
     categoryLuckBgEnd: '#FFF9DE',
     categoryLuckBorder: '#E5961C',
     categoryLuckTitle: '#663408',
+
+    tarotBgDeep: '#1E1138',
+    tarotBgMid: '#311B5C',
+    tarotSurface: '#27154A',
+    tarotGold: '#F5C451',
+    tarotGoldSoft: '#FDE68A',
+    tarotText: '#FDF8EC',
+    tarotTextMuted: '#D6C7F7',
+    simonRed: '#EF4444',
+    simonRedGlow: '#FF9B9B',
+    simonBlue: '#3B82F6',
+    simonBlueGlow: '#93C5FD',
+    simonGreen: '#22C55E',
+    simonGreenGlow: '#86EFAC',
+    simonYellow: '#EAB308',
+    simonYellowGlow: '#FEF08A',
+    gaugePerfect: '#22C55E',
+    gaugeGreat: '#84CC16',
+    gaugeGood: '#FACC15',
+    gaugeMiss: '#EF4444',
+
+    spotlightWarm: 'rgba(255, 214, 102, 0.34)',
+    sheenLight: 'rgba(255, 255, 255, 0.45)',
+    orbCoreIdle: '#7B6BFF',
+    orbCoreActive: '#38BDF8',
+    orbCoreVictory: '#F5C451',
+    orbCoreDanger: '#EF4444',
+    chartBarPrimary: '#FF8B2E',
+    chartBarSecondary: '#7B6BFF',
+    chartBarTertiary: '#22C55E',
+    chartGridLine: 'rgba(201, 138, 44, 0.22)',
+    shaderSkyA: '#54C5FF',
+    shaderSkyB: '#AEE9FF',
+    shaderSkyC: '#FFF1B8',
+    shaderTarotA: '#1B0E35',
+    shaderTarotB: '#462185',
+    shaderTarotC: '#F5C451',
+    shaderArcadeA: '#FFF3CC',
+    shaderArcadeB: '#FFD88A',
+    shaderArcadeC: '#C8F5D4',
 
     featuredSkyTop: '#7DD3FC',
     featuredSkyBottom: '#E0F7FF',
@@ -510,15 +606,53 @@ export class ThemeManager {
         '--asobiba-ribbon-gold-top': colors.ribbonGoldTop,
         '--asobiba-ribbon-gold-bottom': colors.ribbonGoldBottom,
         '--asobiba-ribbon-gold-border': colors.ribbonGoldBorder,
+        '--asobiba-ribbon-green-top': colors.ribbonGreenTop,
+        '--asobiba-ribbon-green-bottom': colors.ribbonGreenBottom,
+        '--asobiba-ribbon-green-border': colors.ribbonGreenBorder,
 
         '--asobiba-cat-brain-start': colors.categoryBrainBgStart,
         '--asobiba-cat-brain-end': colors.categoryBrainBgEnd,
         '--asobiba-cat-brain-border': colors.categoryBrainBorder,
         '--asobiba-cat-brain-title': colors.categoryBrainTitle,
+        '--asobiba-cat-action-start': colors.categoryActionBgStart,
+        '--asobiba-cat-action-end': colors.categoryActionBgEnd,
+        '--asobiba-cat-action-border': colors.categoryActionBorder,
+        '--asobiba-cat-action-title': colors.categoryActionTitle,
         '--asobiba-cat-luck-start': colors.categoryLuckBgStart,
         '--asobiba-cat-luck-end': colors.categoryLuckBgEnd,
         '--asobiba-cat-luck-border': colors.categoryLuckBorder,
         '--asobiba-cat-luck-title': colors.categoryLuckTitle,
+
+        '--asobiba-tarot-bg-deep': colors.tarotBgDeep,
+        '--asobiba-tarot-bg-mid': colors.tarotBgMid,
+        '--asobiba-tarot-surface': colors.tarotSurface,
+        '--asobiba-tarot-gold': colors.tarotGold,
+        '--asobiba-tarot-gold-soft': colors.tarotGoldSoft,
+        '--asobiba-tarot-text': colors.tarotText,
+        '--asobiba-tarot-text-muted': colors.tarotTextMuted,
+        '--asobiba-simon-red': colors.simonRed,
+        '--asobiba-simon-red-glow': colors.simonRedGlow,
+        '--asobiba-simon-blue': colors.simonBlue,
+        '--asobiba-simon-blue-glow': colors.simonBlueGlow,
+        '--asobiba-simon-green': colors.simonGreen,
+        '--asobiba-simon-green-glow': colors.simonGreenGlow,
+        '--asobiba-simon-yellow': colors.simonYellow,
+        '--asobiba-simon-yellow-glow': colors.simonYellowGlow,
+        '--asobiba-gauge-perfect': colors.gaugePerfect,
+        '--asobiba-gauge-great': colors.gaugeGreat,
+        '--asobiba-gauge-good': colors.gaugeGood,
+        '--asobiba-gauge-miss': colors.gaugeMiss,
+
+        '--asobiba-spotlight-warm': colors.spotlightWarm,
+        '--asobiba-sheen-light': colors.sheenLight,
+        '--asobiba-orb-idle': colors.orbCoreIdle,
+        '--asobiba-orb-active': colors.orbCoreActive,
+        '--asobiba-orb-victory': colors.orbCoreVictory,
+        '--asobiba-orb-danger': colors.orbCoreDanger,
+        '--asobiba-chart-primary': colors.chartBarPrimary,
+        '--asobiba-chart-secondary': colors.chartBarSecondary,
+        '--asobiba-chart-tertiary': colors.chartBarTertiary,
+        '--asobiba-chart-grid': colors.chartGridLine,
 
         '--asobiba-featured-sky-top': colors.featuredSkyTop,
         '--asobiba-featured-sky-bottom': colors.featuredSkyBottom,

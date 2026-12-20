@@ -74,6 +74,29 @@ export const PixelCloverIcon: React.FC<PixelIconProps> = ({ size = 22, className
   </svg>
 );
 
+export const PixelBoltIcon: React.FC<PixelIconProps> = ({ size = 22, className = '' }) => (
+  <svg width={size} height={size} viewBox="0 0 16 16" className={`pixel-art ${className}`} aria-hidden="true">
+    <polygon
+      points="9,1 3,9 7.5,9 6,15 13,7 8.5,7"
+      fill={P.goldLight}
+      stroke={P.ink}
+      strokeWidth="1.2"
+      strokeLinejoin="miter"
+    />
+    <rect x="7" y="4" width="1.5" height="3" fill={P.white} />
+  </svg>
+);
+
+export const PixelCrystalBallIcon: React.FC<PixelIconProps> = ({ size = 22, className = '' }) => (
+  <svg width={size} height={size} viewBox="0 0 16 16" className={`pixel-art ${className}`} aria-hidden="true">
+    <circle cx="8" cy="7" r="5.5" fill={P.witchPurple} stroke={P.ink} strokeWidth="1.2" />
+    <circle cx="8" cy="7" r="4" fill={P.cardPurple} />
+    <rect x="5" y="4.5" width="2" height="2" fill={P.white} />
+    <rect x="9" y="7" width="1.5" height="1.5" fill={P.goldLight} />
+    <rect x="4" y="12" width="8" height="2.5" fill={P.goldMid} stroke={P.ink} strokeWidth="1" />
+  </svg>
+);
+
 export const PixelInfoIcon: React.FC<PixelIconProps> = ({ size = 20, className = '' }) => (
   <svg width={size} height={size} viewBox="0 0 16 16" className={`pixel-art ${className}`} aria-hidden="true">
     <rect x="4" y="2" width="8" height="12" fill={P.tunicBlue} />

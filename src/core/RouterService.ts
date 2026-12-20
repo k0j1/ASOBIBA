@@ -217,6 +217,8 @@ export class RouterService {
         return 'games';
       case PageRoute.BRAIN_PUZZLE:
         return 'category/brain-puzzle';
+      case PageRoute.ACTION_REFLEX:
+        return 'category/action-reflex';
       case PageRoute.LUCK:
         return 'category/luck';
       case PageRoute.GAME_DETAIL:
@@ -277,6 +279,9 @@ export class RouterService {
       if (second === 'brain-puzzle') {
         return { route: PageRoute.BRAIN_PUZZLE, gameId: GameId.FORTUNE_WHEEL };
       }
+      if (second === 'action-reflex') {
+        return { route: PageRoute.ACTION_REFLEX, gameId: GameId.FORTUNE_WHEEL };
+      }
       if (second === 'luck') {
         return { route: PageRoute.LUCK, gameId: GameId.FORTUNE_WHEEL };
       }
@@ -285,6 +290,9 @@ export class RouterService {
 
     if (first === 'brain-puzzle') {
       return { route: PageRoute.BRAIN_PUZZLE, gameId: GameId.FORTUNE_WHEEL };
+    }
+    if (first === 'action-reflex') {
+      return { route: PageRoute.ACTION_REFLEX, gameId: GameId.FORTUNE_WHEEL };
     }
     if (first === 'luck') {
       return { route: PageRoute.LUCK, gameId: GameId.FORTUNE_WHEEL };

@@ -504,6 +504,194 @@ export const GameThumbnailArt: React.FC<{ gameId: GameId; size?: number }> = ({
         </svg>
       );
 
+    case GameId.MINI_SUDOKU:
+      return (
+        <svg
+          width={size}
+          height={size}
+          viewBox="0 0 64 64"
+          className="pixel-art rounded-[var(--asobiba-radius-sm)] border-2 border-[var(--asobiba-card-border-strong)] shrink-0"
+          aria-hidden="true"
+        >
+          <rect width="64" height="64" fill={P.cream} />
+          <rect x="7" y="7" width="50" height="50" rx="3" fill={P.white} stroke={P.ink} strokeWidth="2.4" />
+          <line x1="32" y1="7" x2="32" y2="57" stroke={P.ink} strokeWidth="2.4" />
+          <line x1="7" y1="32" x2="57" y2="32" stroke={P.ink} strokeWidth="2.4" />
+          <text x="19.5" y="25" textAnchor="middle" fill={P.ink} fontSize="16" fontWeight="900">1</text>
+          <text x="44.5" y="25" textAnchor="middle" fill={P.witchPurple} fontSize="16" fontWeight="900">4</text>
+          <text x="19.5" y="50" textAnchor="middle" fill={P.tunicBlue} fontSize="16" fontWeight="900">3</text>
+          <text x="44.5" y="50" textAnchor="middle" fill={P.ink} fontSize="16" fontWeight="900">2</text>
+          {/* 鉛筆アクセント */}
+          <polygon points="48,44 58,34 62,38 52,48" fill={P.goldLight} stroke={P.ink} strokeWidth="1.4" />
+          <polygon points="46,50 48,44 52,48" fill={P.skinLight} stroke={P.ink} strokeWidth="1.2" />
+        </svg>
+      );
+
+    case GameId.COIN_CATCH:
+      return (
+        <svg
+          width={size}
+          height={size}
+          viewBox="0 0 64 64"
+          className="pixel-art rounded-[var(--asobiba-radius-sm)] border-2 border-[var(--asobiba-card-border-strong)] shrink-0"
+          aria-hidden="true"
+        >
+          <rect width="64" height="48" fill={P.skyMid} />
+          <rect y="48" width="64" height="16" fill={P.grassBright} />
+          {/* 大きなコイン */}
+          <circle cx="22" cy="18" r="10" fill={P.goldMid} stroke={P.ink} strokeWidth="2" />
+          <circle cx="22" cy="18" r="6.5" fill={P.goldLight} />
+          <rect x="20.5" y="13.5" width="3" height="9" fill={P.goldDark} />
+          {/* 通常コイン */}
+          <circle cx="44" cy="14" r="6.5" fill={P.goldMid} stroke={P.ink} strokeWidth="1.8" />
+          <circle cx="44" cy="14" r="4" fill={P.goldLight} />
+          {/* ドクロ爆弾 */}
+          <circle cx="46" cy="40" r="10" fill={P.catBlack} stroke={P.ink} strokeWidth="2" />
+          <rect x="44" y="27" width="4" height="4" fill={P.woodLight} />
+          <polygon points="47,23 51,26 48,29 53,29 48,32 46,27" fill={P.alertRed} />
+          <circle cx="43" cy="39" r="2" fill={P.white} />
+          <circle cx="49" cy="39" r="2" fill={P.white} />
+          <rect x="43" y="43" width="6" height="2.2" fill={P.white} />
+          {/* キャッチャー */}
+          <rect x="10" y="44" width="18" height="10" rx="2" fill={P.witchPurple} stroke={P.ink} strokeWidth="1.8" />
+          <rect x="13" y="40" width="12" height="5" fill={P.goldLight} stroke={P.ink} strokeWidth="1.4" />
+        </svg>
+      );
+
+    case GameId.JUST_STOP:
+      return (
+        <svg
+          width={size}
+          height={size}
+          viewBox="0 0 64 64"
+          className="pixel-art rounded-[var(--asobiba-radius-sm)] border-2 border-[var(--asobiba-card-border-strong)] shrink-0"
+          aria-hidden="true"
+        >
+          <rect width="64" height="64" fill={P.cream} />
+          {/* ゲージ本体 */}
+          <rect x="5" y="31" width="54" height="16" rx="6" fill={P.ink} />
+          <rect x="7" y="33" width="10" height="12" rx="4" fill={ASOBIBA_THEME.colors.gaugeMiss} />
+          <rect x="17" y="33" width="7" height="12" fill={ASOBIBA_THEME.colors.gaugeGood} />
+          <rect x="24" y="33" width="5" height="12" fill={ASOBIBA_THEME.colors.gaugeGreat} />
+          <rect x="29" y="33" width="6" height="12" fill={ASOBIBA_THEME.colors.gaugePerfect} />
+          <rect x="35" y="33" width="5" height="12" fill={ASOBIBA_THEME.colors.gaugeGreat} />
+          <rect x="40" y="33" width="7" height="12" fill={ASOBIBA_THEME.colors.gaugeGood} />
+          <rect x="47" y="33" width="10" height="12" rx="4" fill={ASOBIBA_THEME.colors.gaugeMiss} />
+          {/* 中央矢印マーカー */}
+          <polygon points="32,33 25,17 30,17 30,11 34,11 34,17 39,17" fill={P.white} stroke={P.ink} strokeWidth="2" />
+          {/* キラキラ */}
+          <rect x="14" y="14" width="3" height="8" fill={P.goldMid} />
+          <rect x="47" y="14" width="3" height="8" fill={P.goldMid} />
+        </svg>
+      );
+
+    case GameId.JANKEN_KING:
+      return (
+        <svg
+          width={size}
+          height={size}
+          viewBox="0 0 64 64"
+          className="pixel-art rounded-[var(--asobiba-radius-sm)] border-2 border-[var(--asobiba-card-border-strong)] shrink-0"
+          aria-hidden="true"
+        >
+          <rect width="64" height="64" fill={P.wallCream} />
+          {/* じゃんけん吹き出し3種 */}
+          <circle cx="17" cy="34" r="11" fill={P.white} stroke={P.ink} strokeWidth="2" />
+          <rect x="12" y="29" width="10" height="10" rx="3" fill={P.skinLight} stroke={P.ink} strokeWidth="1.4" />
+          <circle cx="32" cy="18" r="11" fill={P.white} stroke={P.ink} strokeWidth="2" />
+          <rect x="28" y="11" width="3" height="8" fill={P.witchPurple} />
+          <rect x="33" y="11" width="3" height="8" fill={P.witchPurple} />
+          <rect x="28" y="17" width="8" height="6" rx="2" fill={P.witchPurple} />
+          <circle cx="47" cy="34" r="11" fill={P.white} stroke={P.ink} strokeWidth="2" />
+          <rect x="42" y="27" width="10" height="12" rx="2" fill={P.skinLight} stroke={P.ink} strokeWidth="1.4" />
+          {/* 王冠スライム */}
+          <polygon points="24,44 26,39 29,42 32,37 35,42 38,39 40,44" fill={P.goldMid} stroke={P.ink} strokeWidth="1.2" />
+          <rect x="20" y="45" width="24" height="14" rx="6" fill={P.skyTop} stroke={P.ink} strokeWidth="2" />
+          <rect x="26" y="49" width="3" height="4" fill={P.ink} />
+          <rect x="35" y="49" width="3" height="4" fill={P.ink} />
+          <rect x="29" y="54" width="6" height="2" fill={P.roofRed} />
+        </svg>
+      );
+
+    case GameId.LUCKY_SLOT:
+      return (
+        <svg
+          width={size}
+          height={size}
+          viewBox="0 0 64 64"
+          className="pixel-art rounded-[var(--asobiba-radius-sm)] border-2 border-[var(--asobiba-card-border-strong)] shrink-0"
+          aria-hidden="true"
+        >
+          <rect width="64" height="64" fill={P.wallCream} />
+          {/* スロット筐体 */}
+          <rect x="7" y="16" width="44" height="36" rx="5" fill={P.witchPurple} stroke={P.ink} strokeWidth="2.4" />
+          <rect x="18" y="9" width="22" height="8" rx="3" fill={P.goldMid} stroke={P.ink} strokeWidth="2" />
+          {/* レバー */}
+          <rect x="51" y="24" width="5" height="18" fill={P.ink} />
+          <circle cx="55" cy="21" r="5" fill={P.roofRed} stroke={P.ink} strokeWidth="1.8" />
+          {/* 3つのリール窓 */}
+          {[11, 23, 35].map((rx, idx) => (
+            <g key={idx}>
+              <rect x={rx} y="23" width="10" height="22" rx="1.5" fill={P.white} stroke={P.ink} strokeWidth="1.5" />
+              <text x={rx + 5} y="39" textAnchor="middle" fill={P.roofRed} fontSize="14" fontWeight="900">7</text>
+            </g>
+          ))}
+        </svg>
+      );
+
+    case GameId.DAILY_TAROT:
+      return (
+        <svg
+          width={size}
+          height={size}
+          viewBox="0 0 64 64"
+          className="pixel-art rounded-[var(--asobiba-radius-sm)] border-2 border-[var(--asobiba-card-border-strong)] shrink-0"
+          aria-hidden="true"
+        >
+          <rect width="64" height="64" fill={ASOBIBA_THEME.colors.tarotBgDeep} />
+          {/* 左カード（月） */}
+          <g transform="rotate(-12 18 34)">
+            <rect x="8" y="16" width="20" height="34" rx="2" fill={ASOBIBA_THEME.colors.tarotBgMid} stroke={ASOBIBA_THEME.colors.tarotGold} strokeWidth="2" />
+            <circle cx="18" cy="31" r="5" fill={ASOBIBA_THEME.colors.tarotGold} />
+            <circle cx="20.5" cy="29.5" r="4" fill={ASOBIBA_THEME.colors.tarotBgMid} />
+          </g>
+          {/* 右カード（星） */}
+          <g transform="rotate(12 46 34)">
+            <rect x="36" y="16" width="20" height="34" rx="2" fill={ASOBIBA_THEME.colors.tarotBgMid} stroke={ASOBIBA_THEME.colors.tarotGold} strokeWidth="2" />
+            <polygon points="46,24 48,30 53,31 48,34 46,40 44,34 39,31 44,30" fill={ASOBIBA_THEME.colors.tarotGold} />
+          </g>
+          {/* 中央カード（太陽） */}
+          <rect x="20" y="11" width="24" height="42" rx="3" fill={P.witchPurpleDark} stroke={ASOBIBA_THEME.colors.tarotGold} strokeWidth="2.4" />
+          <circle cx="32" cy="29" r="7" fill={ASOBIBA_THEME.colors.tarotGold} />
+          <circle cx="32" cy="29" r="4" fill={P.white} />
+          <rect x="31" y="17" width="2" height="4" fill={ASOBIBA_THEME.colors.tarotGoldSoft} />
+          <rect x="31" y="37" width="2" height="4" fill={ASOBIBA_THEME.colors.tarotGoldSoft} />
+          <rect x="21" y="28" width="4" height="2" fill={ASOBIBA_THEME.colors.tarotGoldSoft} />
+          <rect x="39" y="28" width="4" height="2" fill={ASOBIBA_THEME.colors.tarotGoldSoft} />
+        </svg>
+      );
+
+    case GameId.COLOR_MEMORY:
+      return (
+        <svg
+          width={size}
+          height={size}
+          viewBox="0 0 64 64"
+          className="pixel-art rounded-[var(--asobiba-radius-sm)] border-2 border-[var(--asobiba-card-border-strong)] shrink-0"
+          aria-hidden="true"
+        >
+          <rect width="64" height="64" fill={P.cream} />
+          <rect x="6" y="6" width="24" height="24" rx="4" fill={ASOBIBA_THEME.colors.simonRed} stroke={P.ink} strokeWidth="2" />
+          <rect x="10" y="10" width="6" height="4" fill={ASOBIBA_THEME.colors.simonRedGlow} />
+          <rect x="34" y="6" width="24" height="24" rx="4" fill={ASOBIBA_THEME.colors.simonBlue} stroke={P.ink} strokeWidth="2" />
+          <rect x="38" y="10" width="6" height="4" fill={ASOBIBA_THEME.colors.simonBlueGlow} />
+          <rect x="6" y="34" width="24" height="24" rx="4" fill={ASOBIBA_THEME.colors.simonGreen} stroke={P.ink} strokeWidth="2" />
+          <rect x="10" y="38" width="6" height="4" fill={ASOBIBA_THEME.colors.simonGreenGlow} />
+          <rect x="34" y="34" width="24" height="24" rx="4" fill={ASOBIBA_THEME.colors.simonYellow} stroke={P.ink} strokeWidth="2" />
+          <rect x="38" y="38" width="6" height="4" fill={ASOBIBA_THEME.colors.simonYellowGlow} />
+        </svg>
+      );
+
     case GameId.DICE_CHALLENGE:
     default:
       return (
@@ -516,3 +704,28 @@ export const GameThumbnailArt: React.FC<{ gameId: GameId; size?: number }> = ({
       );
   }
 };
+
+/** 反射神経・アクションカテゴリー用のイナズマ＆コインアート */
+export const PixelActionSprintArt: React.FC<{ size?: number; className?: string }> = ({
+  size = 82,
+  className = '',
+}) => (
+  <svg width={size} height={size} viewBox="0 0 40 32" className={`pixel-art ${className}`} aria-hidden="true">
+    {/* 大きなイナズマ */}
+    <polygon
+      points="22,2 10,17 19,17 15,30 31,13 22,13"
+      fill={P.goldLight}
+      stroke={P.ink}
+      strokeWidth="1.6"
+      strokeLinejoin="miter"
+    />
+    {/* 輝くコイン */}
+    <circle cx="8" cy="23" r="5" fill={P.goldMid} stroke={P.ink} strokeWidth="1.4" />
+    <circle cx="8" cy="23" r="2.8" fill={P.goldLight} />
+    {/* キラキラ */}
+    <rect x="32" y="4" width="2" height="6" fill={P.cloverLight} />
+    <rect x="30" y="6" width="6" height="2" fill={P.cloverLight} />
+    <rect x="32" y="21" width="2" height="6" fill={P.goldMid} />
+    <rect x="30" y="23" width="6" height="2" fill={P.goldMid} />
+  </svg>
+);
