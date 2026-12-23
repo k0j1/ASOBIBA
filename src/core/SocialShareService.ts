@@ -38,6 +38,7 @@ export class SocialShareService {
       `${payload.primaryLabel}：${payload.primaryResult}`,
       statSummary ? statSummary : '',
       payload.comment,
+      AppConfig.SITE_URL,
       hashtagsLine,
     ].filter((line) => line.length > 0);
 
