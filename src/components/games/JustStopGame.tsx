@@ -16,6 +16,8 @@ import {
 import { PixelCrownIcon, PixelSparkleIcon } from '../common/PixelArtIcons';
 import { MagicStatusOrb, MagicOrbState } from '../motion/MagicStatusOrb';
 import { AnimatedNumber, CelebrationBurst } from '../motion/MotionPrimitives';
+import { GameResultSharePanel } from '../common/GameResultSharePanel';
+import { ASOBIBA_THEME } from '../../theme/theme';
 
 export interface JustStopGameProps {
   onGamePlayed: () => void;
@@ -347,6 +349,32 @@ export const JustStopGame: React.FC<JustStopGameProps> = ({ onGamePlayed }) => {
               </div>
             ))}
           </div>
+        </div>
+      )}
+
+      {/* 結果画像シェアパネル（全5回チャレンジ終了後に表示） */}
+      {state.phase === 'FINISHED' && (
+        <div className="w-full max-w-[540px]">
+          <GameResultSharePanel
+            payload={{
+              gameId: GameId.JUST_STOP,
+              gameTitle: 'ジャストストップ',
+              badgeLabel: state.totalScore >= 400 ? 'GOD TIMING!' : '5 ROUNDS FINISH!',
+              primaryLabel: '合計得点（満点500）',
+              primaryResult: `${state.totalScore}点`,
+              stats: [
+                { label: 'PERFECT', value: `${state.counts.PERFECT}回` },
+                { label: 'GREAT', value: `${state.counts.GREAT}回` },
+                { label: '最高記録', value: `${bestScore}点` },
+              ],
+              comment:
+                state.counts.PERFECT >= 3
+                  ? `神タイミング炸裂！PERFECTを${state.counts.PERFECT}回達成して${state.totalScore}点獲得！`
+                  : `全5回チャレンジ完了！合計${state.totalScore}点（PERFECT ${state.counts.PERFECT}回）でした！`,
+              hashtags: ['ジャストストップ', 'タイミングゲーム'],
+              accentColor: ASOBIBA_THEME.colors.gaugePerfect,
+            }}
+          />
         </div>
       )}
     </div>

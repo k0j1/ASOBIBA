@@ -16,6 +16,8 @@ import {
 } from '../../games/engines/MemoryTestEngine';
 import { PixelMemorySymbolIcon, PixelStarIcon } from '../common/PixelArtIcons';
 import { RetroButton } from '../common/RetroButton';
+import { GameResultSharePanel } from '../common/GameResultSharePanel';
+import { ASOBIBA_THEME } from '../../theme/theme';
 
 export interface MemoryTestGameProps {
   onGamePlayed: () => void;
@@ -186,13 +188,36 @@ export const MemoryTestGame: React.FC<MemoryTestGameProps> = ({ onGamePlayed }) 
 
       {/* クリアメッセージ */}
       {state.isComplete && (
-        <div className="asobiba-animate-pop p-[var(--asobiba-space-md)] rounded-[var(--asobiba-radius-md)] bg-[var(--asobiba-cat-luck-start)] border-2 border-[var(--asobiba-cat-luck-border)] text-center space-y-[var(--asobiba-space-sm)]">
-          <p className="font-black text-[length:var(--asobiba-text-lg)] text-[var(--asobiba-cat-luck-title)]">
-            {activeConfig.label} 全ペア発見クリア！！（{state.moves}回で達成）
-          </p>
-          <RetroButton variant="pink" size="md" onClick={handleReset}>
-            もう一度遊ぶ
-          </RetroButton>
+        <div className="space-y-[var(--asobiba-space-md)]">
+          <div className="asobiba-animate-pop p-[var(--asobiba-space-md)] rounded-[var(--asobiba-radius-md)] bg-[var(--asobiba-cat-luck-start)] border-2 border-[var(--asobiba-cat-luck-border)] text-center space-y-[var(--asobiba-space-sm)]">
+            <p className="font-black text-[length:var(--asobiba-text-lg)] text-[var(--asobiba-cat-luck-title)]">
+              {activeConfig.label} 全ペア発見クリア！！（{state.moves}回で達成）
+            </p>
+            <RetroButton variant="pink" size="md" onClick={handleReset}>
+              もう一度遊ぶ
+            </RetroButton>
+          </div>
+
+          <GameResultSharePanel
+            payload={{
+              gameId: GameId.MEMORY_TEST,
+              gameTitle: '記憶力テスト',
+              badgeLabel: 'ALL PAIRS CLEAR!',
+              primaryLabel: 'クリア手数',
+              primaryResult: `${state.moves}回`,
+              stats: [
+                { label: '難易度', value: activeConfig.shortLabel },
+                { label: 'ペア数', value: `${state.totalPairs}ペア` },
+                {
+                  label: 'ベスト手数',
+                  value: bestMoves !== null ? `${bestMoves}回` : `${state.moves}回`,
+                },
+              ],
+              comment: `${activeConfig.label}を${state.moves}回で全ペア発見！記憶力テストをクリアしました！`,
+              hashtags: ['記憶力テスト', '神経衰弱'],
+              accentColor: ASOBIBA_THEME.colors.ribbonPurpleBottom,
+            }}
+          />
         </div>
       )}
     </div>

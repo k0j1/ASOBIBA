@@ -14,7 +14,7 @@ import {
   SlotSpinOutcome,
   SlotSymbolId,
 } from '../../games/engines/LuckySlotEngine';
-import { PIXEL_ART_PALETTE as P } from '../../theme/theme';
+import { ASOBIBA_THEME, PIXEL_ART_PALETTE as P } from '../../theme/theme';
 import {
   PixelCloverIcon,
   PixelCrownIcon,
@@ -23,6 +23,7 @@ import {
 } from '../common/PixelArtIcons';
 import { AnimatedNumber, CelebrationBurst } from '../motion/MotionPrimitives';
 import { ShaderBackdrop } from '../motion/ShaderBackdrop';
+import { GameResultSharePanel } from '../common/GameResultSharePanel';
 
 export interface LuckySlotGameProps {
   onGamePlayed: () => void;
@@ -389,6 +390,31 @@ export const LuckySlotGame: React.FC<LuckySlotGameProps> = ({ onGamePlayed }) =>
           </div>
         )}
       </div>
+
+      {/* 結果画像シェアパネル（全10回終了時に表示） */}
+      {state.isFinished && (
+        <div className="w-full max-w-[500px]">
+          <GameResultSharePanel
+            payload={{
+              gameId: GameId.LUCKY_SLOT,
+              gameTitle: 'ラッキースロット',
+              badgeLabel: state.totalPoints >= 250 ? 'SUPER LUCKY!' : '10 SPINS FINISH!',
+              primaryLabel: '獲得ポイント（10回）',
+              primaryResult: `${state.totalPoints} pt`,
+              stats: [
+                { label: '当たり回数', value: `${state.hitCount}回` },
+                { label: '最高記録', value: `${bestScore}pt` },
+              ],
+              comment:
+                state.hitCount >= 5
+                  ? `絶好調！10回まわして${state.hitCount}回当たり＆合計${state.totalPoints}ポイント獲得！`
+                  : `ラッキースロット全10回プレイ完了！合計${state.totalPoints}ポイント（当たり${state.hitCount}回）でした！`,
+              hashtags: ['ラッキースロット', '運試し'],
+              accentColor: ASOBIBA_THEME.colors.ribbonPurpleBottom,
+            }}
+          />
+        </div>
+      )}
 
       {/* 配点表（換金なしの純粋ポイント制明記） */}
       <div className="w-full max-w-[500px] asobiba-card p-[var(--asobiba-space-md)]">

@@ -12,10 +12,11 @@ import {
   CoinCatchState,
   FallingItem,
 } from '../../games/engines/CoinCatchEngine';
-import { PIXEL_ART_PALETTE as P } from '../../theme/theme';
+import { ASOBIBA_THEME, PIXEL_ART_PALETTE as P } from '../../theme/theme';
 import { PixelCrownIcon } from '../common/PixelArtIcons';
 import { PixelWitchSprite } from '../common/PixelScenes';
 import { AnimatedNumber, CelebrationBurst } from '../motion/MotionPrimitives';
+import { GameResultSharePanel } from '../common/GameResultSharePanel';
 
 export interface CoinCatchGameProps {
   onGamePlayed: () => void;
@@ -477,6 +478,32 @@ export const CoinCatchGame: React.FC<CoinCatchGameProps> = ({ onGamePlayed }) =>
           みぎへ ▶
         </button>
       </div>
+
+      {/* 結果画像シェアパネル（プレイ終了時に表示） */}
+      {state.phase === 'FINISHED' && (
+        <div className="w-full max-w-[520px]">
+          <GameResultSharePanel
+            payload={{
+              gameId: GameId.COIN_CATCH,
+              gameTitle: 'コインキャッチ',
+              badgeLabel: state.finishReason === 'time-up' ? '60秒完走！' : 'CHALLENGE FINISH',
+              primaryLabel: '合計得点',
+              primaryResult: `${state.score}点`,
+              stats: [
+                { label: '獲得コイン', value: `${state.coinsCollected}枚` },
+                { label: '最高記録', value: `${bestScore}点` },
+                { label: '到達スピード', value: `Lv.${state.speedLevel}` },
+              ],
+              comment:
+                state.finishReason === 'time-up'
+                  ? `60秒間しっかり生き残ってコインを${state.coinsCollected}枚キャッチ！`
+                  : `爆弾をかわしながらコインを${state.coinsCollected}枚ゲット！次はさらに高得点を目指そう！`,
+              hashtags: ['コインキャッチ', '反射神経ゲーム'],
+              accentColor: ASOBIBA_THEME.colors.ribbonGoldBottom,
+            }}
+          />
+        </div>
+      )}
     </div>
   );
 };

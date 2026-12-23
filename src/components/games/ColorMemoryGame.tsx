@@ -16,6 +16,8 @@ import {
 import { PixelCrownIcon } from '../common/PixelArtIcons';
 import { MagicOrbState, MagicStatusOrb } from '../motion/MagicStatusOrb';
 import { CelebrationBurst } from '../motion/MotionPrimitives';
+import { GameResultSharePanel } from '../common/GameResultSharePanel';
+import { ASOBIBA_THEME } from '../../theme/theme';
 
 export interface ColorMemoryGameProps {
   onGamePlayed: () => void;
@@ -314,6 +316,31 @@ export const ColorMemoryGame: React.FC<ColorMemoryGameProps> = ({ onGamePlayed }
               </div>
             </div>
           </div>
+        </div>
+      )}
+
+      {/* 結果画像シェアパネル（ゲームオーバー時に表示） */}
+      {state.phase === 'GAME_OVER' && (
+        <div className="w-full max-w-[460px]">
+          <GameResultSharePanel
+            payload={{
+              gameId: GameId.COLOR_MEMORY,
+              gameTitle: 'カラー記憶ゲーム',
+              badgeLabel: state.stage >= 8 ? 'MEMORY MASTER!' : 'CHALLENGE RESULT',
+              primaryLabel: '到達ステージ',
+              primaryResult: `ステージ ${state.stage}`,
+              stats: [
+                { label: '最高到達記録', value: `ステージ ${bestStage}` },
+                { label: '記憶した色数', value: `${Math.max(0, state.stage - 1)}色クリア` },
+              ],
+              comment:
+                state.stage >= 6
+                  ? `光る色の順番を覚えてステージ${state.stage}まで到達！（最高記録：ステージ${bestStage}）`
+                  : `カラー記憶ゲームでステージ${state.stage}に到達！次はさらに上のステージに挑戦！`,
+              hashtags: ['カラー記憶ゲーム', '記憶力トレーニング'],
+              accentColor: ASOBIBA_THEME.colors.simonBlue,
+            }}
+          />
         </div>
       )}
 

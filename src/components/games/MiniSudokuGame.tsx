@@ -16,6 +16,8 @@ import {
 } from '../../games/engines/MiniSudokuEngine';
 import { PixelCrownIcon, PixelSparkleIcon } from '../common/PixelArtIcons';
 import { AnimatedNumber, CelebrationBurst } from '../motion/MotionPrimitives';
+import { GameResultSharePanel } from '../common/GameResultSharePanel';
+import { ASOBIBA_THEME } from '../../theme/theme';
 
 export interface MiniSudokuGameProps {
   onGamePlayed: () => void;
@@ -335,6 +337,35 @@ export const MiniSudokuGame: React.FC<MiniSudokuGameProps> = ({ onGamePlayed }) 
           </div>
         )}
       </div>
+
+      {/* 結果画像シェアパネル（クリア時に表示） */}
+      {state.isCleared && (
+        <div className="w-full max-w-[540px]">
+          <GameResultSharePanel
+            payload={{
+              gameId: GameId.MINI_SUDOKU,
+              gameTitle: 'ミニ数独',
+              badgeLabel: 'SUDOKU CLEAR!',
+              primaryLabel: 'クリアスコア',
+              primaryResult: `${state.score.toLocaleString()} pt`,
+              stats: [
+                {
+                  label: '盤面 / 難易度',
+                  value: `${state.size}×${state.size} ${SUDOKU_DIFFICULTY_META[state.difficulty].label}`,
+                },
+                { label: 'タイム', value: formatTime(state.elapsedSeconds) },
+                { label: 'ミス回数', value: `${state.mistakes}回` },
+              ],
+              comment:
+                state.mistakes === 0
+                  ? `${state.size}×${state.size}ミニ数独（${SUDOKU_DIFFICULTY_META[state.difficulty].label}）をノーミス・${formatTime(state.elapsedSeconds)}でクリア！`
+                  : `${state.size}×${state.size}ミニ数独（${SUDOKU_DIFFICULTY_META[state.difficulty].label}）を${formatTime(state.elapsedSeconds)}でクリア！最高記録：${bestScore}pt`,
+              hashtags: ['ミニ数独', '数独', '脳トレ'],
+              accentColor: ASOBIBA_THEME.colors.ribbonIndigoBottom,
+            }}
+          />
+        </div>
+      )}
 
       {/* スマホでも押しやすい数字入力パッド */}
       <div className="w-full max-w-[540px] flex flex-col gap-[var(--asobiba-space-xs)]">

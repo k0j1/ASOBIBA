@@ -15,6 +15,7 @@ import {
 } from '../../games/engines/NumberCombineEngine';
 import { ASOBIBA_THEME } from '../../theme/theme';
 import { RetroButton } from '../common/RetroButton';
+import { GameResultSharePanel } from '../common/GameResultSharePanel';
 
 export interface NumberCombineGameProps {
   onGamePlayed: () => void;
@@ -290,6 +291,29 @@ export const NumberCombineGame: React.FC<NumberCombineGameProps> = ({ onGamePlay
           <ArrowRight size={20} />
         </RetroButton>
       </div>
+      {/* 結果画像シェアパネル（ゲームオーバーまたは2048達成時に表示） */}
+      {(state.isGameOver || state.reached2048) && (
+        <div className="w-full max-w-xl">
+          <GameResultSharePanel
+            payload={{
+              gameId: GameId.NUMBER_COMBINE,
+              gameTitle: '数字合成（2048）',
+              badgeLabel: state.reached2048 ? '2048 ACHIEVED!' : 'GAME OVER',
+              primaryLabel: '最終スコア',
+              primaryResult: `${state.score.toLocaleString()} pt`,
+              stats: [
+                { label: '最大パネル', value: `${state.highestTile}` },
+                { label: 'ベストスコア', value: `${bestScore.toLocaleString()} pt` },
+              ],
+              comment: state.reached2048
+                ? `ついに2048パネルを達成！最大パネル${state.highestTile}まで合体できました！`
+                : `最大パネル「${state.highestTile}」まで到達！次はさらなるハイスコアに挑戦！`,
+              hashtags: ['数字合成', '2048パズル'],
+              accentColor: ASOBIBA_THEME.colors.orangeBtnBottom,
+            }}
+          />
+        </div>
+      )}
     </div>
   );
 };

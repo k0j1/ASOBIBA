@@ -13,9 +13,10 @@ import {
   JankenKingEngine,
   JankenKingState,
 } from '../../games/engines/JankenKingEngine';
-import { PIXEL_ART_PALETTE as P } from '../../theme/theme';
+import { ASOBIBA_THEME, PIXEL_ART_PALETTE as P } from '../../theme/theme';
 import { PixelCrownIcon, PixelSparkleIcon } from '../common/PixelArtIcons';
 import { AnimatedNumber, CelebrationBurst } from '../motion/MotionPrimitives';
+import { GameResultSharePanel } from '../common/GameResultSharePanel';
 
 export interface JankenKingGameProps {
   onGamePlayed: () => void;
@@ -285,6 +286,31 @@ export const JankenKingGame: React.FC<JankenKingGameProps> = ({ onGamePlayed }) 
           </button>
         )}
       </div>
+
+      {/* 結果画像シェアパネル（連勝チャレンジ終了時に表示） */}
+      {state.isGameOver && (
+        <div className="w-full max-w-[520px]">
+          <GameResultSharePanel
+            payload={{
+              gameId: GameId.JANKEN_KING,
+              gameTitle: 'じゃんけん王',
+              badgeLabel: state.lastRunStreak >= 5 ? 'JANKEN MASTER!' : 'CHALLENGE RESULT',
+              primaryLabel: '今回の連勝記録',
+              primaryResult: `${state.lastRunStreak} 連勝`,
+              stats: [
+                { label: '最高連勝記録', value: `${bestStreak}連勝` },
+                { label: '最後の勝負', value: `${getHandLabel(state.playerHand)} vs ${getHandLabel(state.cpuHand)}` },
+              ],
+              comment:
+                state.lastRunStreak >= 3
+                  ? `じゃんけん大王スライム相手に${state.lastRunStreak}連勝達成！（最高記録：${bestStreak}連勝）`
+                  : `じゃんけん大王スライムに挑戦して${state.lastRunStreak}連勝！次は連勝記録更新を狙うぞ！`,
+              hashtags: ['じゃんけん王', '連勝チャレンジ'],
+              accentColor: ASOBIBA_THEME.colors.ribbonRedBottom,
+            }}
+          />
+        </div>
+      )}
 
       {/* 直近の対戦履歴 */}
       {state.history.length > 0 && (

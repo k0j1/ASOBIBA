@@ -22,6 +22,8 @@ import {
   PixelWitchSprite,
 } from '../common/PixelScenes';
 import { RetroButton } from '../common/RetroButton';
+import { GameResultSharePanel } from '../common/GameResultSharePanel';
+import { GameId } from '../../core/AppConfig';
 
 export interface FortuneWheelGameProps {
   onGamePlayed: () => void;
@@ -352,6 +354,28 @@ export const FortuneWheelGame: React.FC<FortuneWheelGameProps> = ({ onGamePlayed
                 : 'スタート'}
             </RetroButton>
           </div>
+
+          {/* 結果画像シェアパネル（抽選完了後に表示） */}
+          {!isSpinning && result && (
+            <div className="w-full max-w-xl">
+              <GameResultSharePanel
+                payload={{
+                  gameId: GameId.FORTUNE_WHEEL,
+                  gameTitle: 'フォーチュンホイール',
+                  badgeLabel: '今日の運勢結果',
+                  primaryLabel: '出た運勢',
+                  primaryResult: result.label,
+                  stats: [
+                    { label: 'ラッキーアイテム', value: result.luckyItem },
+                    { label: '直近の挑戦', value: `${history.length}回` },
+                  ],
+                  comment: `${result.headline} ${result.message}`,
+                  hashtags: ['フォーチュンホイール', '今日の運勢'],
+                  accentColor: result.color,
+                }}
+              />
+            </div>
+          )}
         </div>
       </div>
 

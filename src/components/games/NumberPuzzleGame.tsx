@@ -15,6 +15,7 @@ import {
 } from '../../games/engines/NumberPuzzleEngine';
 import { ASOBIBA_THEME } from '../../theme/theme';
 import { RetroButton } from '../common/RetroButton';
+import { GameResultSharePanel } from '../common/GameResultSharePanel';
 
 export interface NumberPuzzleGameProps {
   onGamePlayed: () => void;
@@ -155,13 +156,35 @@ export const NumberPuzzleGame: React.FC<NumberPuzzleGameProps> = ({ onGamePlayed
       </div>
 
       {state.isSolved && (
-        <div className="asobiba-animate-pop w-full max-w-md p-[var(--asobiba-space-md)] rounded-[var(--asobiba-radius-md)] bg-[var(--asobiba-cat-luck-start)] border-2 border-[var(--asobiba-cat-luck-border)] text-center space-y-[var(--asobiba-space-sm)]">
-          <p className="font-black text-[length:var(--asobiba-text-lg)] text-[var(--asobiba-cat-luck-title)]">
-            パーフェクトクリア！！（{state.moves}回で完成）
-          </p>
-          <RetroButton variant="pink" size="md" onClick={handleReset}>
-            もう一度チャレンジ
-          </RetroButton>
+        <div className="w-full max-w-xl flex flex-col items-center gap-[var(--asobiba-space-md)]">
+          <div className="asobiba-animate-pop w-full max-w-md p-[var(--asobiba-space-md)] rounded-[var(--asobiba-radius-md)] bg-[var(--asobiba-cat-luck-start)] border-2 border-[var(--asobiba-cat-luck-border)] text-center space-y-[var(--asobiba-space-sm)]">
+            <p className="font-black text-[length:var(--asobiba-text-lg)] text-[var(--asobiba-cat-luck-title)]">
+              パーフェクトクリア！！（{state.moves}回で完成）
+            </p>
+            <RetroButton variant="pink" size="md" onClick={handleReset}>
+              もう一度チャレンジ
+            </RetroButton>
+          </div>
+
+          <GameResultSharePanel
+            payload={{
+              gameId: GameId.NUMBER_PUZZLE,
+              gameTitle: '数字パズル',
+              badgeLabel: 'PERFECT CLEAR!',
+              primaryLabel: '完成手数',
+              primaryResult: `${state.moves}回`,
+              stats: [
+                { label: 'モード', value: `${state.size}×${state.size}` },
+                {
+                  label: '自己ベスト',
+                  value: bestMoves !== null ? `${bestMoves}回` : `${state.moves}回`,
+                },
+              ],
+              comment: `${state.size}×${state.size}スライドパズルを${state.moves}回でパーフェクト完成！`,
+              hashtags: ['数字パズル', 'スライドパズル'],
+              accentColor: ASOBIBA_THEME.colors.blueBtnBottom,
+            }}
+          />
         </div>
       )}
     </div>

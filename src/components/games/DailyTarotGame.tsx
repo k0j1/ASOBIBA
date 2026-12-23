@@ -15,6 +15,8 @@ import { MagicStatusOrb } from '../motion/MagicStatusOrb';
 import { CelebrationBurst } from '../motion/MotionPrimitives';
 import { ShaderBackdrop } from '../motion/ShaderBackdrop';
 import { TarotCardBackArt, TarotCardFrontArt } from './TarotCardIllustration';
+import { GameResultSharePanel } from '../common/GameResultSharePanel';
+import { ASOBIBA_THEME } from '../../theme/theme';
 
 export interface DailyTarotGameProps {
   onGamePlayed: () => void;
@@ -316,6 +318,27 @@ export const DailyTarotGame: React.FC<DailyTarotGameProps> = ({ onGamePlayed }) 
                   </p>
                 </div>
               </div>
+
+              {/* 結果画像シェアパネル（神秘タロット専用ダークデザイン） */}
+              <GameResultSharePanel
+                tone="dark"
+                payload={{
+                  gameId: GameId.DAILY_TAROT,
+                  gameTitle: '今日のタロット占い',
+                  badgeLabel: `${draw.card.roman}. ${draw.card.nameEn}（${isReversed ? '逆位置' : '正位置'}）`,
+                  primaryLabel: '今日引いたカード',
+                  primaryResult: draw.card.nameJa,
+                  stats: [
+                    { label: '総合運', value: `${'★'.repeat(draw.reading.stars)}${'☆'.repeat(5 - draw.reading.stars)}` },
+                    { label: 'キーワード', value: draw.reading.keyword },
+                    { label: 'ラッキーアイテム', value: draw.reading.luckyItem },
+                  ],
+                  comment: draw.reading.advice,
+                  hashtags: ['今日のタロット占い', 'タロット占い', draw.card.nameJa],
+                  themeVariant: 'tarot',
+                  accentColor: ASOBIBA_THEME.colors.tarotGold,
+                }}
+              />
 
               {/* もう一度占うボタン */}
               <div className="flex justify-center pt-[var(--asobiba-space-xs)]">

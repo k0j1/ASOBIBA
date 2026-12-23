@@ -164,6 +164,9 @@ export interface ThemeTokens {
     readonly adBadgeBg: string;
     readonly adText: string;
 
+    // SNS結果シェア・画像エクスポート
+    readonly shareModalBackdrop: string;
+
     // フォーチュンホイール 8分割セグメント色
     readonly wheelSegments: readonly [
       string,
@@ -411,6 +414,8 @@ export const ASOBIBA_THEME: ThemeTokens = {
     adBorder: '#A9B4C2',
     adBadgeBg: '#64748B',
     adText: '#334155',
+
+    shareModalBackdrop: 'rgba(20, 14, 42, 0.78)',
 
     wheelSegments: [
       '#FF4D4D', // 大吉
@@ -670,6 +675,8 @@ export class ThemeManager {
         '--asobiba-ad-border': colors.adBorder,
         '--asobiba-ad-badge': colors.adBadgeBg,
         '--asobiba-ad-text': colors.adText,
+
+        '--asobiba-share-backdrop': colors.shareModalBackdrop,
 
         '--asobiba-font-base': typography.fontFamilyBase,
         '--asobiba-font-pixel': typography.fontFamilyPixel,

@@ -15,8 +15,9 @@ import {
   SpotDifferenceEngine,
   SpotDifferenceState,
 } from '../../games/engines/SpotDifferenceEngine';
-import { PIXEL_ART_PALETTE as P } from '../../theme/theme';
+import { ASOBIBA_THEME, PIXEL_ART_PALETTE as P } from '../../theme/theme';
 import { RetroButton } from '../common/RetroButton';
+import { GameResultSharePanel } from '../common/GameResultSharePanel';
 
 export interface SpotDifferenceGameProps {
   onGamePlayed: () => void;
@@ -657,24 +658,47 @@ export const SpotDifferenceGame: React.FC<SpotDifferenceGameProps> = ({ onGamePl
 
       {/* クリア時の次問題・次ステージ案内 */}
       {state.isStageClear && (
-        <div className="asobiba-animate-pop p-[var(--asobiba-space-md)] rounded-[var(--asobiba-radius-md)] bg-[var(--asobiba-cat-luck-start)] border-2 border-[var(--asobiba-cat-luck-border)] text-center space-y-[var(--asobiba-space-sm)]">
-          <p className="font-black text-[length:var(--asobiba-text-lg)] text-[var(--asobiba-cat-luck-title)]">
-            {stage.title}（問題 {state.patternCode}）クリアおめでとう！！
-          </p>
-          <div className="flex flex-wrap justify-center gap-[var(--asobiba-space-sm)]">
-            <RetroButton variant="pink" size="md" onClick={handleNewRandomProblem}>
-              同じステージで新しいランダム問題
-            </RetroButton>
-            {state.stageIndex < SPOT_STAGES.length - 1 && (
-              <RetroButton
-                variant="orange"
-                size="md"
-                onClick={() => handleStageSelect(state.stageIndex + 1)}
-              >
-                次のステージへ進む
+        <div className="space-y-[var(--asobiba-space-md)]">
+          <div className="asobiba-animate-pop p-[var(--asobiba-space-md)] rounded-[var(--asobiba-radius-md)] bg-[var(--asobiba-cat-luck-start)] border-2 border-[var(--asobiba-cat-luck-border)] text-center space-y-[var(--asobiba-space-sm)]">
+            <p className="font-black text-[length:var(--asobiba-text-lg)] text-[var(--asobiba-cat-luck-title)]">
+              {stage.title}（問題 {state.patternCode}）クリアおめでとう！！
+            </p>
+            <div className="flex flex-wrap justify-center gap-[var(--asobiba-space-sm)]">
+              <RetroButton variant="pink" size="md" onClick={handleNewRandomProblem}>
+                同じステージで新しいランダム問題
               </RetroButton>
-            )}
+              {state.stageIndex < SPOT_STAGES.length - 1 && (
+                <RetroButton
+                  variant="orange"
+                  size="md"
+                  onClick={() => handleStageSelect(state.stageIndex + 1)}
+                >
+                  次のステージへ進む
+                </RetroButton>
+              )}
+            </div>
           </div>
+
+          <GameResultSharePanel
+            payload={{
+              gameId: GameId.SPOT_DIFFERENCE,
+              gameTitle: '間違い探し',
+              badgeLabel: 'STAGE CLEAR!',
+              primaryLabel: 'クリアステージ',
+              primaryResult: stage.title,
+              stats: [
+                { label: '問題コード', value: state.patternCode },
+                { label: '発見数', value: `${state.foundIds.length} / ${state.activeSpots.length}` },
+                { label: 'お手つき', value: `${state.mistakes}回` },
+              ],
+              comment:
+                state.mistakes === 0
+                  ? `${stage.title}（問題 ${state.patternCode}）をノーミスで完全クリア！`
+                  : `${stage.title}（問題 ${state.patternCode}）の5つの違いをすべて見つけました！`,
+              hashtags: ['間違い探し', '脳トレ'],
+              accentColor: ASOBIBA_THEME.colors.ribbonGreenBottom,
+            }}
+          />
         </div>
       )}
     </div>

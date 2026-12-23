@@ -14,9 +14,10 @@ import {
   DiceChallengeState,
   DicePredictionId,
 } from '../../games/engines/DiceChallengeEngine';
-import { PIXEL_ART_PALETTE as P } from '../../theme/theme';
+import { ASOBIBA_THEME, PIXEL_ART_PALETTE as P } from '../../theme/theme';
 import { PixelPlayTriangleIcon } from '../common/PixelArtIcons';
 import { RetroButton } from '../common/RetroButton';
+import { GameResultSharePanel } from '../common/GameResultSharePanel';
 
 export interface DiceChallengeGameProps {
   onGamePlayed: () => void;
@@ -89,6 +90,7 @@ export const DiceChallengeGame: React.FC<DiceChallengeGameProps> = ({ onGamePlay
 
   const [state, setState] = useState<DiceChallengeState>(() => engineRef.current.getState());
   const [isRolling, setIsRolling] = useState<boolean>(false);
+  const [hasRolled, setHasRolled] = useState<boolean>(false);
   const [displayDice, setDisplayDice] = useState<[number, number]>([5, 2]);
   const [bestScore, setBestScore] = useState<number>(() =>
     storageService.getHighScore(GameId.DICE_CHALLENGE)
@@ -130,6 +132,7 @@ export const DiceChallengeGame: React.FC<DiceChallengeGameProps> = ({ onGamePlay
       setDisplayDice([res.state.dieA, res.state.dieB]);
       setState(res.state);
       setIsRolling(false);
+      setHasRolled(true);
 
       storageService.incrementPlayCount(GameId.DICE_CHALLENGE);
       onGamePlayed();
@@ -155,6 +158,7 @@ export const DiceChallengeGame: React.FC<DiceChallengeGameProps> = ({ onGamePlay
     const next = engineRef.current.reset();
     setState(next);
     setDisplayDice([next.dieA, next.dieB]);
+    setHasRolled(false);
   };
 
   return (
@@ -249,6 +253,27 @@ export const DiceChallengeGame: React.FC<DiceChallengeGameProps> = ({ onGamePlay
           {isRolling ? '転がっています…' : 'サイコロを振る！'}
         </RetroButton>
       </div>
+
+      {/* 結果画像シェアパネル（サイコロを振った後に表示） */}
+      {hasRolled && !isRolling && (
+        <GameResultSharePanel
+          payload={{
+            gameId: GameId.DICE_CHALLENGE,
+            gameTitle: 'サイコロチャレンジ',
+            badgeLabel: state.streak > 0 ? `${state.streak}連勝中！` : 'DICE RESULT',
+            primaryLabel: '現在のスコア',
+            primaryResult: `${state.score}点`,
+            stats: [
+              { label: '出目合計', value: `${displayDice[0] + displayDice[1]}` },
+              { label: '最大連勝', value: `${state.maxStreak}連勝` },
+              { label: 'ベスト記録', value: `${bestScore}点` },
+            ],
+            comment: state.lastMessage,
+            hashtags: ['サイコロチャレンジ', '運試し'],
+            accentColor: ASOBIBA_THEME.colors.ribbonGoldBottom,
+          }}
+        />
+      )}
     </div>
   );
 };
