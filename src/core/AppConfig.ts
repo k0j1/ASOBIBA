@@ -40,11 +40,11 @@ export enum PageRoute {
 
 export class AppConfig {
   /** アプリバージョン（修正のたびに3桁目をインクリメントする） */
-  public static readonly VERSION = '1.0.27';
+  public static readonly VERSION = '1.0.28';
   public static readonly SITE_NAME = 'ASOBIBA';
   public static readonly SITE_NAME_JA = 'あそびば。';
   public static readonly SITE_URL = 'https://game.takahara-books.com/ASOBIBA/';
-  public static readonly OGP_IMAGE_URL = 'https://game.takahara-books.com/ASOBIBA/ogp.png';
+  public static readonly OGP_IMAGE_URL = 'https://game.takahara-books.com/ASOBIBA/ogp.jpg';
   public static readonly CATCHPHRASE = 'ちょっと遊ぼう。ちょっと夢中になろう。';
   public static readonly HERO_SUBTITLE = '大人も子どもも楽しめるミニゲーム広場！';
   public static readonly COPYRIGHT_YEAR = 2026;
